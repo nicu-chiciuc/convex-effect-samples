@@ -30,7 +30,12 @@ const Routes = Layer.mergeAll(
       const { body } = yield* Schema.decodeUnknownEffect(Body)(yield* request.json);
       const id = yield* Convex.run(AddMessage, { channel, body });
       return yield* HttpServerResponse.json({ id }, { status: 201 });
-    }),
+    }).pipe(
+      // The typed failure of `messages:add`.
+      Effect.catchTag("RateLimited", ({ retryAfter }) =>
+        HttpServerResponse.json({ error: "RateLimited", retryAfter }, { status: 429 }),
+      ),
+    ),
   ),
 );
 

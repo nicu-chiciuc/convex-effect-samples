@@ -9,13 +9,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4284:464b1e9",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4284:39a08bf",
+    "@convex-dev/rate-limiter": "0.4.3",
     "convex": "1.51.1",
     "effect": "~4.2.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4284:464b1e9",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4284:39a08bf",
     "typescript": "^5.9.0"
   }
 }

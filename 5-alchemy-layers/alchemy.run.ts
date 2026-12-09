@@ -4,11 +4,14 @@ import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import { APPLICATION_ID, ISSUER, jwks } from "./keys.ts";
+import { Audit } from "./src/audit/component.ts";
+import { AuditModule } from "./src/audit.live.ts";
 import { DigestModule } from "./src/digest.live.ts";
 import { HttpModule } from "./src/http.ts";
 import { IdentityModule } from "./src/identity.live.ts";
 import { MessagesModule } from "./src/messages.live.ts";
 import { AddMessage, Messages } from "./src/messages.ts";
+import { RateLimiter } from "./src/rate-limiter.ts";
 
 export default Alchemy.Stack(
   "AlchemyLayersSample",
@@ -50,8 +53,17 @@ export default Alchemy.Stack(
       },
       // The variables of the deployment. Alchemy sets them before the push.
       env: { AUTH_JWKS: jwks() },
+      // `convex.config.ts` of Convex: the components. A key is the name that
+      // the app mounts the component under.
+      // `audit` is defined in `src/audit/`. `rateLimiter` comes from npm.
+      components: { audit: Audit, rateLimiter: RateLimiter },
       // The files of functions. A key is the name of the Convex module.
-      modules: { messages: MessagesModule, digest: DigestModule, identity: IdentityModule },
+      modules: {
+        messages: MessagesModule,
+        audit: AuditModule,
+        digest: DigestModule,
+        identity: IdentityModule,
+      },
     });
 
     return { url: functions.url };

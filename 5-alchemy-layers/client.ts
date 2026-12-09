@@ -31,7 +31,7 @@ console.log("messages:list ->", messages.map((message) => message.body));
 const hash = Schema.decodeUnknownSync(Sha256.returns)(await client.action(sha256, { channel }));
 console.log("digest:sha256 ->", hash);
 
-// The job `tick` of `src/crons.ts` writes to the channel `cron`.
+// The job `tick` of `alchemy.run.ts` writes to the channel `cron`.
 const ticks = Schema.decodeUnknownSync(ListMessages.returns)(
   await client.query(list, { channel: "cron" }),
 );

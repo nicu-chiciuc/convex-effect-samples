@@ -19,10 +19,3 @@ export class ListMessages extends Convex.Query<ListMessages>()("messages:list", 
   args: Schema.Struct({ channel: Schema.String }),
   returns: Schema.Array(Messages.Document),
 }) {}
-
-// `schema.ts` of Convex: the tables of the app. This file holds no handler,
-// so the schema bundle holds only the tables.
-export class SchemaModule extends Convex.SchemaModule<SchemaModule>()({
-  main: import.meta.url,
-  tables: [Messages],
-}) {}

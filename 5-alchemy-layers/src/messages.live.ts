@@ -20,9 +20,9 @@ const ListMessagesLive = Layer.succeed(
 
 export const MessagesLive = Layer.mergeAll(AddMessageLive, ListMessagesLive);
 
-// The Convex module `messages`: its functions and its Layer.
+// A file of functions: the declarations and the Layer that implements them.
+// The stack gives it the name `messages`, which the paths start with.
 export class MessagesModule extends Convex.Module<MessagesModule>()(
-  "messages",
   { main: import.meta.url, functions: [AddMessage, ListMessages] },
   MessagesLive,
 ) {}

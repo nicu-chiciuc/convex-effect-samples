@@ -14,9 +14,8 @@ export const DigestLive = Layer.succeed(
   }),
 );
 
-// The Convex module `digest`. It runs in the Node.js runtime of Convex.
+// A file of functions that runs in the Node.js runtime of Convex.
 export class DigestModule extends Convex.Module<DigestModule>()(
-  "digest",
   { main: import.meta.url, functions: [Sha256], runtime: "node" },
   DigestLive,
 ) {}

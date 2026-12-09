@@ -1,0 +1,6 @@
+# Adds the site port of the backend to the file in the repository root.
+# The backend serves HTTP actions on this port.
+services:
+  backend:
+    ports:
+      - "127.0.0.1:3211:3211"

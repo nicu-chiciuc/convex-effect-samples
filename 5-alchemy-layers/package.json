@@ -1,0 +1,19 @@
+{
+  "name": "sample-5-alchemy-layers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "alchemy deploy --stage dev --env-file .env.local --yes",
+    "destroy": "alchemy destroy --stage dev --env-file .env.local --yes",
+    "call": "node --env-file=.env.local client.ts"
+  },
+  "dependencies": {
+    "@alchemy.run/convex": "workspace:*",
+    "alchemy": "workspace:*",
+    "convex": "1.49.0",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

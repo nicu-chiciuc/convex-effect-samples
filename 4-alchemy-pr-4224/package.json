@@ -1,0 +1,25 @@
+{
+  "name": "sample-4-alchemy-pr-4224",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "alchemy deploy --stage dev --env-file .env.local --yes",
+    "destroy": "alchemy destroy --stage dev --env-file .env.local --yes",
+    "call": "tsx --env-file=.env.local client.ts"
+  },
+  "dependencies": {
+    "@alchemy.run/convex": "workspace:*",
+    "@confect/cli": "11.1.0",
+    "@confect/core": "11.1.0",
+    "@confect/js": "11.1.0",
+    "@confect/server": "11.1.0",
+    "@effect/platform-node": "~4.2.0",
+    "alchemy": "workspace:*",
+    "convex": "1.51.1",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.0"
+  }
+}

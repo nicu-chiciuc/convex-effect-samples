@@ -1,0 +1,28 @@
+{
+  "name": "sample-6-confect-props",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "codegen": "mkdir -p convex && confect codegen && rm -r convex",
+    "deploy": "mkdir -p convex && confect codegen && rm -r convex && alchemy deploy --stage dev --env-file ../.env.local --yes",
+    "destroy": "alchemy destroy --stage dev --env-file ../.env.local --yes",
+    "call": "tsx --env-file=../.env.local client.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@confect/core": "11.1.0",
+    "@confect/js": "11.1.0",
+    "@confect/server": "11.1.0",
+    "@effect/platform-node": "~4.2.0",
+    "convex": "1.51.1",
+    "effect": "~4.2.0"
+  },
+  "devDependencies": {
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4289:2819955",
+    "@confect/cli": "11.1.0",
+    "@types/node": "^24.0.0",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4289:2819955",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.0"
+  }
+}

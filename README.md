@@ -1,6 +1,6 @@
-# Convex and Effect: one app, five ways
+# Convex and Effect: one app, six ways
 
-This repository holds one small Convex app five times. Each copy uses Effect. Each copy has another way to write the functions or another way to deploy them. The app is the same in all five, so the differences come from the style only.
+This repository holds one small Convex app six times. Each copy uses Effect. Each copy has another way to write the functions or another way to deploy them. The app is the same in all six, so the differences come from the style only.
 
 | Folder | Functions are written with | Deploy command |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ This repository holds one small Convex app five times. Each copy uses Effect. Ea
 | [`3-alchemy`](3-alchemy) | Alchemy declarations and Layers | `alchemy deploy` (Alchemy pull request 4244) |
 | [`4-alchemy-pr-4224`](4-alchemy-pr-4224) | Confect 11.1.0 | `alchemy deploy` (Alchemy pull request 4224) |
 | [`5-alchemy-layers`](5-alchemy-layers) | Alchemy declarations and Layers, grouped by module classes. No `convex/` folder | `alchemy deploy` (Alchemy pull request 4284, a draft on top of 4244) |
+| [`6-confect-props`](6-confect-props) | Confect 11.1.0. No `convex/` folder | `confect codegen`, then `alchemy deploy` (Alchemy pull request 4289, a draft on top of 4284) |
 
 ## The app
 
@@ -71,6 +72,8 @@ All samples use the same backend and the same function names. A deploy of one sa
 Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 exists. Its README says what it needs.
 
 Sample 5 installs the preview packages of Alchemy pull request 4284. Its HTTP routes need one more port; its README says how to start the backend.
+
+Sample 6 installs the preview packages of Alchemy pull request 4289. It needs one more port too.
 
 Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
 

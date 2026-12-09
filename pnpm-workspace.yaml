@@ -3,6 +3,7 @@ packages:
   - 2-confect-alchemy
   - 3-alchemy
   - 5-alchemy-layers
+  - 6-confect-props
 
 # The Alchemy preview packages depend on other preview packages by URL.
 blockExoticSubdeps: false

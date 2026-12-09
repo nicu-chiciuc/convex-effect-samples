@@ -1,6 +1,6 @@
-# Convex and Effect: one app, four ways
+# Convex and Effect: one app, five ways
 
-This repository holds one small Convex app four times. Each copy uses Effect. Each copy has another way to write the functions or another way to deploy them. The app is the same in all four, so the differences come from the style only.
+This repository holds one small Convex app five times. Each copy uses Effect. Each copy has another way to write the functions or another way to deploy them. The app is the same in all five, so the differences come from the style only.
 
 | Folder | Functions are written with | Deploy command |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ This repository holds one small Convex app four times. Each copy uses Effect. Ea
 | [`2-confect-alchemy`](2-confect-alchemy) | Confect 11.1.0 | `confect codegen`, then `alchemy deploy` (Alchemy pull request 4244) |
 | [`3-alchemy`](3-alchemy) | Alchemy declarations and Layers | `alchemy deploy` (Alchemy pull request 4244) |
 | [`4-alchemy-pr-4224`](4-alchemy-pr-4224) | Confect 11.1.0 | `alchemy deploy` (Alchemy pull request 4224) |
+| [`5-alchemy-layers`](5-alchemy-layers) | Alchemy declarations and Layers, grouped by module classes. No `convex/` folder | `alchemy deploy` (a local experiment branch of Alchemy) |
 
 ## The app
 
@@ -67,7 +68,9 @@ pnpm backend:down
 
 All samples use the same backend and the same function names. A deploy of one sample replaces the functions of the sample before it. The data stays. Run `pnpm backend:down` and `pnpm backend:up` between two samples to start with an empty backend.
 
-Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 exists. Its README says how to run it from a checkout of Alchemy.
+Samples 4 and 5 are not a part of the pnpm workspace. No package exists for their Alchemy code. Their READMEs say what they need.
+
+Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
 
 ## Comparison
 

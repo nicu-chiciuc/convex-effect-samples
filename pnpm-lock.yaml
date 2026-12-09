@@ -175,6 +175,43 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  7-confect-modules:
+    dependencies:
+      '@confect/core':
+        specifier: 11.1.0
+        version: 11.1.0(convex@1.51.1)(effect@4.2.1)
+      '@confect/js':
+        specifier: 11.1.0
+        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(convex@1.51.1)(effect@4.2.1)
+      '@confect/server':
+        specifier: 11.1.0
+        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1)
+      '@effect/platform-node':
+        specifier: ~4.2.0
+        version: 4.2.1(effect@4.2.1)(redis@6.4.0)
+      convex:
+        specifier: 1.51.1
+        version: 1.51.1
+      effect:
+        specifier: ~4.2.0
+        version: 4.2.1
+    devDependencies:
+      '@alchemy.run/convex':
+        specifier: https://pkg.alchemy.run/@alchemy.run/convex/pr:4293:8cec27d
+        version: https://pkg.alchemy.run/@alchemy.run/convex/pr:4293:8cec27d(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(alchemy@https://pkg.alchemy.run/alchemy/pr:4293:8cec27d(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1))(convex@1.51.1)(effect@4.2.1)
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      alchemy:
+        specifier: https://pkg.alchemy.run/alchemy/pr:4293:8cec27d
+        version: https://pkg.alchemy.run/alchemy/pr:4293:8cec27d(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1)
+      tsx:
+        specifier: ^4.23.0
+        version: 4.23.15
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
 packages:
 
   '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:7479914':
@@ -227,6 +264,30 @@ packages:
       '@alchemy.run/aws':
         optional: true
       '@alchemy.run/docker':
+        optional: true
+      '@distilled.cloud/aws':
+        optional: true
+
+  '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/pr:4293:8cec27d':
+    resolution: {integrity: sha512-9Vv8/GZAE5eJEIrq7cf+Uj7/9c1LMdfTGnk85dvrogAnBoVAXpHVyrKLl/oVCiHCcZqfWicd9Em61yAGqMjfnQ==, tarball: https://pkg.alchemy.run/@alchemy.run/convex/-/7de68298a7e13a407f5e548cef7b1b9b5fd0d7b78e95923731feb6a9842b999f.tgz}
+    version: 2.0.0-beta.88
+    peerDependencies:
+      '@alchemy.run/aws': https://pkg.alchemy.run/@alchemy.run/aws/-/964a0d52a473136fb153712540c7ad5f2befffcfd95105ace8c1bcd06d4689cd.tgz
+      '@alchemy.run/docker': https://pkg.alchemy.run/@alchemy.run/docker/-/e9e679f8d3ac05815a2603a109a5a9de3e9b48bb1342477b8556809f7ab5ab88.tgz
+      '@confect/core': ^11.1.0
+      '@confect/server': ^11.1.0
+      '@distilled.cloud/aws': https://pkg.alchemy.run/@distilled.cloud/aws/-/ed8f8b63ebb50edac019a398ac6e46a132e4bc23bf91a0f41b1ef8c809641712.tgz
+      alchemy: https://pkg.alchemy.run/alchemy/-/5c2c7ec318f6ef78a9746d76633776184d3b02fb27d6ed1c4eb121e810bd4269.tgz
+      convex: ^1.49.0
+      effect: ~4.2.0
+    peerDependenciesMeta:
+      '@alchemy.run/aws':
+        optional: true
+      '@alchemy.run/docker':
+        optional: true
+      '@confect/core':
+        optional: true
+      '@confect/server':
         optional: true
       '@distilled.cloud/aws':
         optional: true
@@ -875,6 +936,29 @@ packages:
       ws:
         optional: true
 
+  alchemy@https://pkg.alchemy.run/alchemy/pr:4293:8cec27d:
+    resolution: {integrity: sha512-KQbTeviK3844dl1Xi0IhknRzdbsJjO+JUYLHg31RblQCJ0hX8xfFbsS9VwtgT1H1xipqwaXjTB01y0iTk8F2HQ==, tarball: https://pkg.alchemy.run/alchemy/-/5c2c7ec318f6ef78a9746d76633776184d3b02fb27d6ed1c4eb121e810bd4269.tgz}
+    version: 2.0.0-beta.88
+    hasBin: true
+    peerDependencies:
+      '@alchemy.run/frontend-frameworks': https://pkg.alchemy.run/@alchemy.run/frontend-frameworks/-/ee792e580db69df9c7df6c65c1b3754548bf1875dcefd2dcfe86e73e3b97bf65.tgz
+      '@effect/platform-bun': ~4.2.0
+      '@effect/platform-node': ~4.2.0
+      effect: ~4.2.0
+      vite: ^7.0.0 || ^8.0.0
+      ws: ^8.21.0
+    peerDependenciesMeta:
+      '@alchemy.run/frontend-frameworks':
+        optional: true
+      '@effect/platform-bun':
+        optional: true
+      '@effect/platform-node':
+        optional: true
+      vite:
+        optional: true
+      ws:
+        optional: true
+
   capnweb@0.12.0:
     resolution: {integrity: sha512-jgZ/LMtMVTi+RVlooIslH78Gg23XbDTdvcLghWx3oz17D6u5GuJARt+uhZk/wcTo+f81eeabfnow4d3zLBj+JQ==}
 
@@ -1068,6 +1152,18 @@ snapshots:
       alchemy: https://pkg.alchemy.run/alchemy/pr:4289:2819955(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1)
       convex: 1.51.1
       effect: 4.2.1
+
+  '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/pr:4293:8cec27d(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(alchemy@https://pkg.alchemy.run/alchemy/pr:4293:8cec27d(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1))(convex@1.51.1)(effect@4.2.1)':
+    dependencies:
+      '@distilled.cloud/convex': https://pkg.alchemy.run/@distilled.cloud/convex/-/b4c0f590f9c891e5ca2e72277734cebebf266cc36a211324a00ff1770b1c1737.tgz(effect@4.2.1)
+      '@distilled.cloud/core': https://pkg.alchemy.run/@distilled.cloud/core/-/9ff38824a6ace0e0a538902389fec2a2a1dc20ecdbdc676cc9568da724a5cdcc.tgz(effect@4.2.1)
+      '@noble/ciphers': 2.4.0
+      alchemy: https://pkg.alchemy.run/alchemy/pr:4293:8cec27d(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1)
+      convex: 1.51.1
+      effect: 4.2.1
+    optionalDependencies:
+      '@confect/core': 11.1.0(convex@1.51.1)(effect@4.2.1)
+      '@confect/server': 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1)
 
   '@alchemy.run/node-utils@https://pkg.alchemy.run/@alchemy.run/node-utils/-/2898d731f14c9baf2f152ea043a7b086cc4d9de2ab5ee261f6b3a501b0b791e0.tgz(effect@4.2.1)':
     dependencies:
@@ -1453,6 +1549,25 @@ snapshots:
       - react-devtools-core
 
   alchemy@https://pkg.alchemy.run/alchemy/pr:4289:2819955(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1):
+    dependencies:
+      '@alchemy.run/node-utils': https://pkg.alchemy.run/@alchemy.run/node-utils/-/2898d731f14c9baf2f152ea043a7b086cc4d9de2ab5ee261f6b3a501b0b791e0.tgz(effect@4.2.1)
+      '@alchemy.run/sigil': 0.1.0-alpha.5
+      capnweb: 0.12.0
+      effect: 4.2.1
+      fflate: 0.8.4
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      rolldown: 1.2.16
+      tinyglobby: 0.2.17
+      yaml: 2.9.1
+    optionalDependencies:
+      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.4.0)
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-devtools-core
+
+  alchemy@https://pkg.alchemy.run/alchemy/pr:4293:8cec27d(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1):
     dependencies:
       '@alchemy.run/node-utils': https://pkg.alchemy.run/@alchemy.run/node-utils/-/2898d731f14c9baf2f152ea043a7b086cc4d9de2ab5ee261f6b3a501b0b791e0.tgz(effect@4.2.1)
       '@alchemy.run/sigil': 0.1.0-alpha.5

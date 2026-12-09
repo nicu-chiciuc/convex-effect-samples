@@ -13,10 +13,12 @@ export default Alchemy.Stack(
   Effect.gen(function* () {
     const url = yield* Config.String("CONVEX_SELF_HOSTED_URL");
     const adminKey = yield* Config.Redacted("CONVEX_SELF_HOSTED_ADMIN_KEY");
+    // Changes when the backend starts with empty data, so the push runs again.
+    const dataRevision = yield* Config.String("BACKEND_DATA_REVISION");
 
     // Bundles ./convex in this process and sends it to the backend.
     const functions = yield* Convex.Functions("Functions", {
-      backend: { url, adminKey },
+      backend: { url, adminKey, dataRevision },
       rootDir: ".",
     });
 

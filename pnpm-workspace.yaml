@@ -1,0 +1,10 @@
+packages:
+  - 1-confect
+  - 2-confect-alchemy
+  - 3-alchemy
+
+# The Alchemy preview packages depend on other preview packages by URL.
+blockExoticSubdeps: false
+
+allowBuilds:
+  esbuild: true

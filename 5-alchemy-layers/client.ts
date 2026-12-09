@@ -1,7 +1,9 @@
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 import * as Schema from "effect/Schema";
+import { sign } from "./keys.ts";
 import { Sha256 } from "./src/digest.ts";
+import { Whoami } from "./src/identity.ts";
 import { AddMessage, ListMessages } from "./src/messages.ts";
 
 const url = process.env.CONVEX_SELF_HOSTED_URL;
@@ -14,6 +16,7 @@ if (url === undefined) {
 const add = makeFunctionReference<"mutation", typeof AddMessage.args.Encoded>(AddMessage.path);
 const list = makeFunctionReference<"query", typeof ListMessages.args.Encoded>(ListMessages.path);
 const sha256 = makeFunctionReference<"action", typeof Sha256.args.Encoded>(Sha256.path);
+const whoami = makeFunctionReference<"query", typeof Whoami.args.Encoded>(Whoami.path);
 
 const channel = "general";
 const client = new ConvexHttpClient(url);
@@ -48,3 +51,12 @@ console.log("POST /channels/web/messages ->", posted.status, await posted.json()
 
 const got = await fetch(`${site}/channels/web/messages`);
 console.log("GET /channels/web/messages ->", got.status, await got.json());
+
+// `auth` of `alchemy.run.ts`. The deployment takes a token that `keys.ts` signs.
+const anonymous = Schema.decodeUnknownSync(Whoami.returns)(await client.query(whoami, {}));
+console.log("identity:whoami without a token ->", anonymous);
+
+const signedIn = new ConvexHttpClient(url);
+signedIn.setAuth(sign("user-1"));
+const identity = Schema.decodeUnknownSync(Whoami.returns)(await signedIn.query(whoami, {}));
+console.log("identity:whoami with a token ->", identity);

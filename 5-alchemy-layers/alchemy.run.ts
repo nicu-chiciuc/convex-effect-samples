@@ -3,8 +3,10 @@ import * as Alchemy from "alchemy";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import { APPLICATION_ID, ISSUER, jwks } from "./keys.ts";
 import { DigestModule } from "./src/digest.live.ts";
 import { HttpModule } from "./src/http.ts";
+import { IdentityModule } from "./src/identity.live.ts";
 import { MessagesModule } from "./src/messages.live.ts";
 import { AddMessage, Messages } from "./src/messages.ts";
 
@@ -26,14 +28,30 @@ export default Alchemy.Stack(
       backend: { url, adminKey, dataRevision },
       // `schema.ts` of Convex: the tables.
       schema: [Messages],
-      // `crons.ts` of Convex: the jobs. Convex runs `tick` at deploy, then each minute.
-      crons: [
-        Convex.cronJob("tick", Duration.minutes(1), AddMessage, { channel: "cron", body: "tick" }),
-      ],
+      // `crons.ts` of Convex: the jobs. A key is the name of the job.
+      // Convex runs `tick` at deploy, then each minute.
+      crons: {
+        tick: Convex.cronJob(Duration.minutes(1), AddMessage, { channel: "cron", body: "tick" }),
+      },
       // `http.ts` of Convex: the routes.
       http: HttpModule,
+      // `auth.config.ts` of Convex: who signs the tokens that the deployment takes.
+      auth: {
+        providers: [
+          {
+            type: "customJwt",
+            issuer: ISSUER,
+            // `process.env.AUTH_JWKS` in a hand-written file: the backend reads the variable.
+            jwks: Convex.environmentVariable("AUTH_JWKS"),
+            algorithm: "RS256",
+            applicationID: APPLICATION_ID,
+          },
+        ],
+      },
+      // The variables of the deployment. Alchemy sets them before the push.
+      env: { AUTH_JWKS: jwks() },
       // The files of functions. A key is the name of the Convex module.
-      modules: { messages: MessagesModule, digest: DigestModule },
+      modules: { messages: MessagesModule, digest: DigestModule, identity: IdentityModule },
     });
 
     return { url: functions.url };

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "codegen": "mkdir -p convex && confect codegen && rm -r convex",
-    "deploy": "mkdir -p convex && confect codegen && rm -r convex && alchemy deploy --stage dev --env-file ../.env.local --yes",
+    "deploy": "alchemy deploy --stage dev --env-file ../.env.local --yes",
     "destroy": "alchemy destroy --stage dev --env-file ../.env.local --yes",
     "call": "tsx --env-file=../.env.local client.ts",
     "typecheck": "tsc --noEmit"

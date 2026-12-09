@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@confect/cli@11.1.0': 0dde22f653126550f901384e3762e1396cf043adadc3a5cbecb3f37b7982b039
+
 importers:
 
   .: {}
@@ -31,7 +34,7 @@ importers:
     devDependencies:
       '@confect/cli':
         specifier: 11.1.0
-        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)
+        version: 11.1.0(patch_hash=0dde22f653126550f901384e3762e1396cf043adadc3a5cbecb3f37b7982b039)(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
@@ -68,7 +71,7 @@ importers:
         version: https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:7479914(alchemy@https://pkg.alchemy.run/alchemy/pr:4244:7479914(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1))(convex@1.51.1)(effect@4.2.1)
       '@confect/cli':
         specifier: 11.1.0
-        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)
+        version: 11.1.0(patch_hash=0dde22f653126550f901384e3762e1396cf043adadc3a5cbecb3f37b7982b039)(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
@@ -158,7 +161,7 @@ importers:
         version: https://pkg.alchemy.run/@alchemy.run/convex/pr:4289:2819955(alchemy@https://pkg.alchemy.run/alchemy/pr:4289:2819955(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(effect@4.2.1)(ws@8.23.1))(convex@1.51.1)(effect@4.2.1)
       '@confect/cli':
         specifier: 11.1.0
-        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)
+        version: 11.1.0(patch_hash=0dde22f653126550f901384e3762e1396cf043adadc3a5cbecb3f37b7982b039)(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
@@ -1074,7 +1077,7 @@ snapshots:
 
   '@alchemy.run/sigil@0.1.0-alpha.5': {}
 
-  '@confect/cli@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)':
+  '@confect/cli@11.1.0(patch_hash=0dde22f653126550f901384e3762e1396cf043adadc3a5cbecb3f37b7982b039)(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1))(effect@4.2.1)(redis@6.4.0)':
     dependencies:
       '@confect/core': 11.1.0(convex@1.51.1)(effect@4.2.1)
       '@confect/server': 11.1.0(@confect/core@11.1.0(convex@1.51.1)(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(convex@1.51.1)(effect@4.2.1)

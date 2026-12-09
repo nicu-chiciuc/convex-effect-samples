@@ -1,24 +1,12 @@
 import * as Convex from "@alchemy.run/convex";
-import type { GroupSpec } from "@confect/core";
+import * as Confect from "@confect/cli/api";
 import * as Alchemy from "alchemy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
-import convexSchema from "./confect/_generated/convexSchema";
-import crons from "./confect/crons";
-import digestSpec from "./confect/digest.spec";
-import messagesSpec from "./confect/messages.spec";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-// One Confect group as a module of the app. `confect codegen` builds the
-// functions of a group from its spec and its Layer, and holds them in one
-// object: the default export of `registeredFunctions/<name>.ts`. The spec
-// says the names of the functions and the runtime. The Layer is not loaded
-// here.
-const group = (name: string, spec: GroupSpec.AnyWithProps) =>
-  Convex.moduleFile(import.meta.resolve(`./confect/_generated/registeredFunctions/${name}.ts`), {
-    runtime: spec.runtime === "Node" ? "node" : "default",
-    record: "default",
-    functions: Object.keys(spec.functions),
-  });
+// `import()` of a file that the codegen wrote in this deploy.
+const load = (file: string) => Effect.promise(() => import(pathToFileURL(file).href));
 
 export default Alchemy.Stack(
   "ConfectPropsSample",
@@ -33,20 +21,39 @@ export default Alchemy.Stack(
     // Changes when the backend starts with empty data, so the push runs again.
     const dataRevision = yield* Config.String("BACKEND_DATA_REVISION");
 
+    // Confect's codegen, run in this process (patches/@confect__cli@11.1.0.patch).
+    // It writes confect/_generated and nothing else, and says which modules
+    // the app has.
+    const app = yield* Confect.generate({ projectRoot: fileURLToPath(new URL(".", import.meta.url)) }).pipe(
+      Effect.orDie,
+    );
+    if (app.auth !== undefined) {
+      return yield* Effect.die(new Error("confect/auth.ts is not passed to Convex.Functions in this sample."));
+    }
+
+    const modules = Object.fromEntries(
+      app.modules.map((module) => {
+        if (module.experimental_reuseContext) {
+          throw new Error(`${module.name}: experimental_reuseContext is not passed to Convex.Functions in this sample.`);
+        }
+        return [
+          module.name,
+          Convex.moduleFile(module.registeredFunctions, {
+            runtime: module.runtime === "Node" ? "node" : "default",
+            record: "default",
+            functions: module.functionNames,
+          }),
+        ];
+      }),
+    );
+
     // No convex/ folder. Each part of the Confect app is one prop.
     const functions = yield* Convex.Functions("Functions", {
       backend: { url, adminKey, dataRevision },
-      // `confect/tables/`: Confect makes the schema of Convex from the tables.
-      schema: convexSchema,
-      // `confect/*.spec.ts` and `confect/*.impl.ts`: one module for each group.
-      modules: {
-        messages: group("messages", messagesSpec),
-        digest: group("digest", digestSpec),
-      },
-      // `confect/crons.ts`: Confect keeps the jobs as the list of Convex.
-      crons: crons.convexCronJobs,
-      // `confect/http.ts`: its default export is the HTTP router of Convex.
-      http: Convex.moduleFile(import.meta.resolve("./confect/http.ts")),
+      schema: (yield* load(app.convexSchema)).default,
+      modules,
+      ...(app.crons === undefined ? {} : { crons: (yield* load(app.crons)).default.convexCronJobs }),
+      ...(app.http === undefined ? {} : { http: Convex.moduleFile(app.http) }),
     });
 
     return { url: functions.url };

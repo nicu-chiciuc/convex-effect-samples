@@ -41,13 +41,14 @@ This sample has one provider of the type `customJwt`. The issuer is a text. The 
 - **The cron job runs.** Convex runs `tick` at deploy, then each minute. It adds a message to the channel `cron`.
 - **The HTTP routes answer.** A route handler runs as a Convex HTTP action. It calls the declared functions with `Convex.run`.
 - **The deployment knows who calls.** `identity:whoami` answers `null` without a token. It answers the subject for a token that `keys.ts` signs.
-- **You cannot install this folder from a package.** The code is on a local experiment branch of Alchemy. `package.json` names `workspace:*`.
+- **The Alchemy code is a draft pull request.** `package.json` installs the preview packages of [Alchemy pull request 4284](https://github.com/alchemy-run/alchemy/pull/4284), commit `464b1e9`, which sits on top of pull request 4244. The URLs can stop working when the pull request changes or closes.
 
 ## Run it
 
 The backend serves HTTP actions on its site port, 3211. The file in the repository root opens only port 3210. So start the backend with the extra file of this sample. Run this in the repository root:
 
 ```sh
+pnpm install
 COMPOSE_FILE=docker-compose.yml:5-alchemy-layers/docker-compose.http.yml pnpm backend:up
 ```
 

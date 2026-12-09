@@ -3,17 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "alchemy deploy --stage dev --env-file .env.local --yes",
-    "destroy": "alchemy destroy --stage dev --env-file .env.local --yes",
-    "call": "node --env-file=.env.local client.ts"
+    "deploy": "alchemy deploy --stage dev --env-file ../.env.local --yes",
+    "destroy": "alchemy destroy --stage dev --env-file ../.env.local --yes",
+    "call": "node --env-file=../.env.local client.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@alchemy.run/convex": "workspace:*",
-    "alchemy": "workspace:*",
-    "convex": "1.49.0",
-    "effect": "catalog:"
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4284:464b1e9",
+    "convex": "1.51.1",
+    "effect": "~4.2.0"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0"
+    "@types/node": "^24.0.0",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4284:464b1e9",
+    "typescript": "^5.9.0"
   }
 }

@@ -8,7 +8,7 @@ This repository holds one small Convex app five times. Each copy uses Effect. Ea
 | [`2-confect-alchemy`](2-confect-alchemy) | Confect 11.1.0 | `confect codegen`, then `alchemy deploy` (Alchemy pull request 4244) |
 | [`3-alchemy`](3-alchemy) | Alchemy declarations and Layers | `alchemy deploy` (Alchemy pull request 4244) |
 | [`4-alchemy-pr-4224`](4-alchemy-pr-4224) | Confect 11.1.0 | `alchemy deploy` (Alchemy pull request 4224) |
-| [`5-alchemy-layers`](5-alchemy-layers) | Alchemy declarations and Layers, grouped by module classes. No `convex/` folder | `alchemy deploy` (a local experiment branch of Alchemy) |
+| [`5-alchemy-layers`](5-alchemy-layers) | Alchemy declarations and Layers, grouped by module classes. No `convex/` folder | `alchemy deploy` (Alchemy pull request 4284, a draft on top of 4244) |
 
 ## The app
 
@@ -68,7 +68,9 @@ pnpm backend:down
 
 All samples use the same backend and the same function names. A deploy of one sample replaces the functions of the sample before it. The data stays. Run `pnpm backend:down` and `pnpm backend:up` between two samples to start with an empty backend.
 
-Samples 4 and 5 are not a part of the pnpm workspace. No package exists for their Alchemy code. Their READMEs say what they need.
+Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 exists. Its README says what it needs.
+
+Sample 5 installs the preview packages of Alchemy pull request 4284. Its HTTP routes need one more port; its README says how to start the backend.
 
 Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
 

@@ -63,7 +63,9 @@ jobs:
       - name: Deploy again; Alchemy plans no changes
         if: matrix.sample != '1-confect'
         working-directory: ${{ matrix.sample }}
-        run: pnpm run deploy | tee "$RUNNER_TEMP/deploy-again.log" && grep -q "Plan: no changes" "$RUNNER_TEMP/deploy-again.log"
+        run: |
+          pnpm run deploy | tee "$RUNNER_TEMP/deploy-again.log"
+          grep -q "Plan: no changes" "$RUNNER_TEMP/deploy-again.log"
 
       - name: The committed generated files are current
         run: git diff --exit-code -- "${{ matrix.sample }}"

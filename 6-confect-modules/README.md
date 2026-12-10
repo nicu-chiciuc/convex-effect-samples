@@ -124,4 +124,4 @@ No file is generated.
 
 - Nothing checks the types at deploy. Run `pnpm typecheck`.
 - `.alchemy/state/` holds the admin key as plain text.
-- The Alchemy code is a draft pull request. `package.json` installs the preview packages of [Alchemy pull request 4293](https://github.com/alchemy-run/alchemy/pull/4293), commit `8cec27d`, which sits on top of pull requests 4289, 4284 and 4244. The URLs can stop working when the pull request changes or closes.
+- The Alchemy code is a draft pull request. `package.json` installs the preview packages of [Alchemy pull request 4289](https://github.com/alchemy-run/alchemy/pull/4289), commit `d0bdb46`, which sits on top of pull requests 4284 and 4244. The URLs can stop working when the pull request changes or closes.

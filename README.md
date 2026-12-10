@@ -1,5 +1,7 @@
 # Convex and Effect: one app, six ways
 
+[![Samples](https://github.com/nicu-chiciuc/convex-effect-samples/actions/workflows/samples.yml/badge.svg)](https://github.com/nicu-chiciuc/convex-effect-samples/actions/workflows/samples.yml)
+
 This repository holds one small Convex app six times. Each copy uses Effect. Each copy has another way to write the functions or another way to deploy them. The app is the same in all six, so the differences come from the style only.
 
 | Folder | Functions are written with | Deploy command |
@@ -9,7 +11,19 @@ This repository holds one small Convex app six times. Each copy uses Effect. Eac
 | [`3-alchemy`](3-alchemy) | Alchemy declarations and Layers | `alchemy deploy` (Alchemy pull request 4244) |
 | [`4-alchemy-pr-4224`](4-alchemy-pr-4224) | Confect 11.1.0 | `alchemy deploy` (Alchemy pull request 4224) |
 | [`5-alchemy-layers`](5-alchemy-layers) | Alchemy declarations and Layers, grouped by module classes. No `convex/` folder | `alchemy deploy` (Alchemy pull request 4284, a draft on top of 4244) |
-| [`6-confect-modules`](6-confect-modules) | Confect 11.1.0, one module class for each group. No codegen, no `_generated/` folder, no `convex/` folder | `alchemy deploy` (Alchemy pull request 4293, a draft on top of 4289) |
+| [`6-confect-modules`](6-confect-modules) | Confect 11.1.0, one module class for each group. No codegen, no `_generated/` folder, no `convex/` folder | `alchemy deploy` (Alchemy pull request 4289, a draft on top of 4284) |
+
+## Proof that they deploy
+
+The workflow `.github/workflows/samples.yml` runs on each push, each pull request and once a week. For samples 1, 2, 3, 5 and 6, each on a fresh self-hosted backend in Docker, it:
+
+1. checks the types,
+2. runs `pnpm run deploy`,
+3. calls the deployed functions and checks each answer (`scripts/check-call.ts`),
+4. deploys again and checks that Alchemy plans no changes,
+5. checks that the deploy left the committed generated files as they are.
+
+It needs no account, no token and no secret. The weekly run shows when a preview package of a pull request stops working.
 
 ## The app
 
@@ -73,7 +87,7 @@ Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 ex
 
 Sample 5 installs the preview packages of Alchemy pull request 4284. Its HTTP routes need one more port; its README says how to start the backend.
 
-Sample 6 installs the preview packages of Alchemy pull request 4293. It needs one more port too. It runs no codegen: three short files that you write take the place of `confect/_generated/`.
+Sample 6 installs the preview packages of Alchemy pull request 4289. It needs one more port too. It runs no codegen: three short files that you write take the place of `confect/_generated/`.
 
 Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
 

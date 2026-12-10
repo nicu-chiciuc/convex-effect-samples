@@ -17,9 +17,9 @@
     "effect": "~4.2.0"
   },
   "devDependencies": {
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4293:8cec27d",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4289:d0bdb46",
     "@types/node": "^24.0.0",
-    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4293:8cec27d",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4289:d0bdb46",
     "tsx": "^4.23.0",
     "typescript": "^5.9.0"
   }

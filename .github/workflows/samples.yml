@@ -1,0 +1,73 @@
+# Deploys each sample to a fresh self-hosted Convex backend and calls its
+# functions. No account, no token and no secret: the backend runs in Docker
+# on the runner. The weekly run shows when a preview package stops working.
+name: Samples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    name: ${{ matrix.sample }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        sample:
+          - 1-confect
+          - 2-confect-alchemy
+          - 3-alchemy
+          - 5-alchemy-layers
+          - 6-confect-modules
+    env:
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start a fresh backend
+        run: |
+          if [ -f "${{ matrix.sample }}/docker-compose.http.yml" ]; then
+            export COMPOSE_FILE="docker-compose.yml:${{ matrix.sample }}/docker-compose.http.yml"
+          fi
+          pnpm backend:up
+
+      - name: Type check
+        working-directory: ${{ matrix.sample }}
+        run: pnpm typecheck
+
+      - name: Deploy
+        working-directory: ${{ matrix.sample }}
+        run: pnpm run deploy
+
+      - name: Call the functions and check the answers
+        run: node scripts/check-call.ts "${{ matrix.sample }}"
+
+      - name: Deploy again; Alchemy plans no changes
+        if: matrix.sample != '1-confect'
+        working-directory: ${{ matrix.sample }}
+        run: pnpm run deploy | tee "$RUNNER_TEMP/deploy-again.log" && grep -q "Plan: no changes" "$RUNNER_TEMP/deploy-again.log"
+
+      - name: The committed generated files are current
+        run: git diff --exit-code -- "${{ matrix.sample }}"
+
+      - name: Backend logs
+        if: failure()
+        run: docker compose logs --tail 200 backend

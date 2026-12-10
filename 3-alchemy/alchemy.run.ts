@@ -1,6 +1,6 @@
 import * as Convex from "@alchemy.run/convex";
 import * as Alchemy from "alchemy";
-import * as Config from "effect/Config";
+import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
 
 export default Alchemy.Stack(
@@ -11,17 +11,13 @@ export default Alchemy.Stack(
     state: Alchemy.localState(),
   },
   Effect.gen(function* () {
-    const url = yield* Config.String("CONVEX_SELF_HOSTED_URL");
-    const adminKey = yield* Config.Redacted("CONVEX_SELF_HOSTED_ADMIN_KEY");
-    // Changes when the backend starts with empty data, so the push runs again.
-    const dataRevision = yield* Config.String("BACKEND_DATA_REVISION");
+    // A Convex project of its own. `alchemy destroy` deletes it with its data.
+    const project = yield* Convex.Project("Project").pipe(RemovalPolicy.destroy());
+    const deployment = yield* Convex.Deployment("Deployment", { project, type: "preview" });
 
-    // Bundles ./convex in this process and sends it to the backend.
-    const functions = yield* Convex.Functions("Functions", {
-      backend: { url, adminKey, dataRevision },
-      rootDir: ".",
-    });
+    // Bundles ./convex in this process and sends it to the deployment.
+    yield* Convex.Functions("Functions", { deployment, rootDir: "." });
 
-    return { url: functions.url };
+    return { url: deployment.url };
   }),
 );

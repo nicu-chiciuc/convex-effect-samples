@@ -7,11 +7,9 @@ import { DirectEntries, LatestEntries } from "./src/audit.ts";
 import { Sha256 } from "./src/digest.ts";
 import { Whoami } from "./src/identity.ts";
 import { AddMessage, ListMessages } from "./src/messages.ts";
+import { deploymentUrls } from "../scripts/deployment.ts";
 
-const url = process.env.CONVEX_SELF_HOSTED_URL;
-if (url === undefined) {
-  throw new Error("CONVEX_SELF_HOSTED_URL is not set. Run `pnpm backend:up` in the repository root.");
-}
+const { url, siteUrl } = deploymentUrls(import.meta.dirname);
 
 // The package has no client for a plain script. A declaration holds the path
 // and the schemas, so these references take their types from it.
@@ -77,16 +75,15 @@ const ticks = Schema.decodeUnknownSync(ListMessages.returns)(
 );
 console.log("cron job tick ->", ticks.length, "messages in the channel cron");
 
-// The routes of `src/http.ts`. The backend serves HTTP actions on its site port.
-const site = process.env.CONVEX_SELF_HOSTED_SITE_URL ?? "http://127.0.0.1:3211";
-const posted = await fetch(`${site}/channels/web/messages`, {
+// The routes of `src/http.ts`. The deployment serves HTTP actions on its `.convex.site` URL.
+const posted = await fetch(`${siteUrl}/channels/web/messages`, {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({ body: "hello over http" }),
 });
 console.log("POST /channels/web/messages ->", posted.status, await posted.json());
 
-const got = await fetch(`${site}/channels/web/messages`);
+const got = await fetch(`${siteUrl}/channels/web/messages`);
 console.log("GET /channels/web/messages ->", got.status, await got.json());
 
 // `auth` of `alchemy.run.ts`. The deployment takes a token that `keys.ts` signs.

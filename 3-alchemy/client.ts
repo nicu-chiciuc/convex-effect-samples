@@ -3,11 +3,9 @@ import { makeFunctionReference } from "convex/server";
 import * as Schema from "effect/Schema";
 import { Sha256 } from "./src/digest.ts";
 import { AddMessage, ListMessages } from "./src/messages.ts";
+import { deploymentUrls } from "../scripts/deployment.ts";
 
-const url = process.env.CONVEX_SELF_HOSTED_URL;
-if (url === undefined) {
-  throw new Error("CONVEX_SELF_HOSTED_URL is not set. Run `pnpm backend:up` in the repository root.");
-}
+const { url } = deploymentUrls(import.meta.dirname);
 
 // The package has no client for a plain script. A declaration holds the path
 // and the schemas, so these references take their types from it.

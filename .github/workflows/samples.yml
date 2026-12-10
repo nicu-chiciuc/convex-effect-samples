@@ -1,6 +1,7 @@
-# Deploys each sample to a fresh self-hosted Convex backend and calls its
-# functions. No account, no token and no secret: the backend runs in Docker
-# on the runner. The weekly run shows when a preview package stops working.
+# Deploys each sample to a new Convex project on Convex Cloud, calls its
+# functions, and deletes the project. The Alchemy samples create the project
+# in their own stack; sample 1 gets one from scripts/convex-project.ts. The
+# weekly run shows when a preview package of a pull request stops working.
 name: Samples
 
 on:
@@ -17,6 +18,8 @@ permissions:
 jobs:
   sample:
     name: ${{ matrix.sample }}
+    # A pull request from a fork gets no secret.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -29,7 +32,10 @@ jobs:
           - 5-alchemy-layers
           - 6-confect-modules
     env:
+      CONVEX_ACCESS_TOKEN: ${{ secrets.CONVEX_ACCESS_TOKEN }}
       DO_NOT_TRACK: "1"
+      # One project for each run, so two runs never share one.
+      STAGE: ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,16 +48,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Start a fresh backend
-        run: |
-          if [ -f "${{ matrix.sample }}/docker-compose.http.yml" ]; then
-            export COMPOSE_FILE="docker-compose.yml:${{ matrix.sample }}/docker-compose.http.yml"
-          fi
-          pnpm backend:up
-
       - name: Type check
         working-directory: ${{ matrix.sample }}
         run: pnpm typecheck
+
+      - name: Create a Convex project for the Convex CLI
+        if: matrix.sample == '1-confect'
+        run: node scripts/convex-project.ts create "convex-effect-samples-$STAGE" "$RUNNER_TEMP/project.json"
 
       - name: Deploy
         working-directory: ${{ matrix.sample }}
@@ -70,6 +73,11 @@ jobs:
       - name: The committed generated files are current
         run: git diff --exit-code -- "${{ matrix.sample }}"
 
-      - name: Backend logs
-        if: failure()
-        run: docker compose logs --tail 200 backend
+      - name: Delete the Convex project
+        if: always() && matrix.sample != '1-confect'
+        working-directory: ${{ matrix.sample }}
+        run: pnpm run destroy
+
+      - name: Delete the Convex project of the Convex CLI
+        if: always() && matrix.sample == '1-confect'
+        run: node scripts/convex-project.ts delete "$RUNNER_TEMP/project.json"

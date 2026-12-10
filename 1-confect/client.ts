@@ -1,11 +1,9 @@
 import { HttpClient } from "@confect/js";
 import * as Effect from "effect/Effect";
 import refs from "./confect/_generated/refs";
+import { deploymentUrls } from "../scripts/deployment";
 
-const url = process.env.CONVEX_SELF_HOSTED_URL;
-if (url === undefined) {
-  throw new Error("CONVEX_SELF_HOSTED_URL is not set. Run `pnpm backend:up` in the repository root.");
-}
+const { url } = deploymentUrls(import.meta.dirname);
 
 const channel = "general";
 

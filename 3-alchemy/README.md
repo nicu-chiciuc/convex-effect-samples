@@ -32,7 +32,7 @@ You write `"use node";` as the first line of `convex/digest.ts`. This is the pla
 
 ## The client
 
-`@alchemy.run/convex` has typed callers: the bindings `Convex.RunQuery`, `Convex.RunMutation` and `Convex.RunAction`. They take a `Convex.Deployment` resource and run in a host that Alchemy deploys, for example a Cloudflare Worker. This sample has a self-hosted backend and a plain script, so it cannot use them.
+`@alchemy.run/convex` has typed callers: the bindings `Convex.RunQuery`, `Convex.RunMutation` and `Convex.RunAction`. They take a `Convex.Deployment` resource and run in a host that Alchemy deploys, for example a Cloudflare Worker. The stack of this sample has a `Convex.Deployment`, but the client is a plain script, not such a host, so it cannot use them.
 
 `client.ts` uses `ConvexHttpClient` of the `convex` package and takes the types from the declarations:
 
@@ -47,32 +47,15 @@ In the repository root:
 
 ```sh
 pnpm install
-pnpm backend:up
 ```
 
-In this folder:
+Set `CONVEX_ACCESS_TOKEN` to an access token of your Convex team. In this folder:
 
 ```sh
 pnpm run deploy
 ```
 
-This runs `alchemy deploy --stage dev --env-file ../.env.local --yes`. Output of the test run, without its empty log lines:
-
-```
-[14:58:51.572] INFO: Deploy · dev
-[14:58:51.576] INFO: Importing stack module
-[14:58:51.647] INFO: Resolving stack services
-[14:58:51.653] INFO: Loading stack state
-[14:58:51.654] INFO: Computing plan
-[14:58:51.656] INFO: Plan ready (84ms)
-[14:58:51.656] INFO: Plan: 1 to create
-[14:58:51.656] INFO: [Functions] create
-[14:58:51.664] INFO: [Functions] creating
-[14:58:51.674] INFO: [Functions] Pushing functions...
-[14:58:52.135] INFO: [Functions] created (471ms)
-[14:58:52.137] INFO: Done: 1 succeeded (481ms)
-{ url: 'http://127.0.0.1:3210' }
-```
+This runs `alchemy deploy --stage ${STAGE:-dev} --yes`. The stack creates a Convex project with `Convex.Project` and a preview deployment in it with `Convex.Deployment`, and `Convex.Functions` pushes the functions to the deployment. The first deploy creates these three resources and prints the URL of the deployment.
 
 ```sh
 pnpm call
@@ -84,11 +67,12 @@ messages:list -> [ 'hello' ]
 digest:sha256 -> 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
 ```
 
-After the deploy, the state is in this folder:
+After the deploy, the state is in `.alchemy/state/AlchemySample/dev/` in this folder. `pnpm call` reads the URL of the deployment from `__stack_output__.json` there.
 
-```
-.alchemy/state/AlchemySample/dev/Functions.json
-.alchemy/state/AlchemySample/dev/__stack_output__.json
+To delete the project with its data:
+
+```sh
+pnpm run destroy
 ```
 
 ## What runs at deploy
@@ -98,7 +82,6 @@ After the deploy, the state is in this folder:
 ## Limits
 
 - The package has no typed client for a plain script. See "The client".
-- `.alchemy/state/` holds the admin key as plain text.
-- `pnpm run destroy` removes the resource from the state. The functions stay on the backend: the resource deletes only the variables that it set, and it set none here.
+- `.alchemy/state/` holds what Alchemy knows about the project and the deployment, credentials included, as plain text. Git ignores it.
 - The packages `alchemy` and `@alchemy.run/convex` come from URLs of a draft pull request. pnpm needs `blockExoticSubdeps: false` for them. The file `pnpm-workspace.yaml` in the repository root sets it.
 - Alchemy pull request 4224 removes these declarations. If it merges in that form, this style ends.

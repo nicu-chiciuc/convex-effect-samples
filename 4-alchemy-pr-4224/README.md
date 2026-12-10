@@ -87,7 +87,7 @@ pnpm install --no-frozen-lockfile --filter "sample-4-alchemy-pr-4224..."
 
 The install links the packages and then ends with an error in the `prepare` script of the repository root (`ERR_PNPM_EXECUTOR_LIFECYCLE_SCRIPT_FAILED`). The script wants packages that the filter did not install. The deploy works after this error.
 
-Start the backend with `pnpm backend:up` in the root of this repository before you copy `.env.local`. Then, in `examples/convex-effect-sample-4`:
+This sample ran on a self-hosted Convex backend in Docker, which this repository no longer has. The steps below are the steps of that run; they need such a backend and its `.env.local`. Then, in `examples/convex-effect-sample-4`:
 
 ```sh
 pnpm run deploy

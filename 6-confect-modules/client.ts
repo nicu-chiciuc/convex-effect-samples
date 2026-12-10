@@ -1,13 +1,9 @@
 import { HttpClient } from "@confect/js";
 import * as Effect from "effect/Effect";
 import { refs } from "./confect/refs";
+import { deploymentUrls } from "../scripts/deployment.ts";
 
-const url = process.env.CONVEX_SELF_HOSTED_URL;
-if (url === undefined) {
-  throw new Error("CONVEX_SELF_HOSTED_URL is not set. Run `pnpm backend:up` in the repository root.");
-}
-// The backend serves HTTP actions on its site port.
-const siteUrl = process.env.CONVEX_SELF_HOSTED_SITE_URL ?? "http://127.0.0.1:3211";
+const { url, siteUrl } = deploymentUrls(import.meta.dirname);
 
 const channel = "general";
 

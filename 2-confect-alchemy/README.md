@@ -36,7 +36,7 @@ There is no `convex/_generated/` folder. Only `convex deploy` and `convex codege
 
 ## The stack
 
-`alchemy.run.ts` reads the address, the admin key and the data revision of the backend from `../.env.local` and passes them to `Convex.Functions` as `backend`. The state store is `Alchemy.localState()`: files in `.alchemy/state/`.
+`alchemy.run.ts` creates a Convex project with `Convex.Project` and a preview deployment in it with `Convex.Deployment`. It passes the deployment to `Convex.Functions` and returns the URL of the deployment. The project has `RemovalPolicy.destroy()`, so `alchemy destroy` deletes it with its data. The state store is `Alchemy.localState()`: files in `.alchemy/state/`.
 
 ## The Node.js runtime and the client
 
@@ -48,34 +48,15 @@ In the repository root:
 
 ```sh
 pnpm install
-pnpm backend:up
 ```
 
-In this folder:
+Set `CONVEX_ACCESS_TOKEN` to an access token of your Convex team. In this folder:
 
 ```sh
 pnpm run deploy
 ```
 
-This runs `confect codegen && alchemy deploy --stage dev --env-file ../.env.local --yes`. Output of the test run, without its empty log lines:
-
-```
-⭘ Performing initial sync…
-✔︎ Generated files are up-to-date
-[14:59:12.609] INFO: Deploy · dev
-[14:59:12.613] INFO: Importing stack module
-[14:59:12.683] INFO: Resolving stack services
-[14:59:12.689] INFO: Loading stack state
-[14:59:12.690] INFO: Computing plan
-[14:59:12.692] INFO: Plan ready (83ms)
-[14:59:12.692] INFO: Plan: 1 to create
-[14:59:12.692] INFO: [Functions] create
-[14:59:12.696] INFO: [Functions] creating
-[14:59:12.710] INFO: [Functions] Pushing functions...
-[14:59:13.384] INFO: [Functions] created (688ms)
-[14:59:13.389] INFO: Done: 1 succeeded (696ms)
-{ url: 'http://127.0.0.1:3210' }
-```
+This runs `confect codegen && alchemy deploy --stage ${STAGE:-dev} --yes`. The first deploy creates three resources: `Project`, `Deployment` and `Functions`. It prints the URL of the deployment.
 
 ```sh
 pnpm call
@@ -87,16 +68,16 @@ messages:list -> [ 'hello' ]
 digest:sha256 -> 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
 ```
 
-After the deploy, the state is in this folder:
+After the deploy, the state is in `.alchemy/state/ConfectAlchemySample/dev/` in this folder. `pnpm call` reads the URL of the deployment from `__stack_output__.json` there.
 
-```
-.alchemy/state/ConfectAlchemySample/dev/Functions.json
-.alchemy/state/ConfectAlchemySample/dev/__stack_output__.json
+To delete the project with its data:
+
+```sh
+pnpm run destroy
 ```
 
 ## Limits
 
 - When `confect/_generated/` is missing, the deploy stops with `GeneratedCodeMissing`. The error text says to run `convex codegen`. The right command for this app is `confect codegen`.
-- `.alchemy/state/` holds the admin key as plain text.
-- `pnpm run destroy` removes the resource from the state. The functions stay on the backend: the resource deletes only the variables that it set, and it set none here. `pnpm backend:down` in the repository root deletes the backend with all data.
+- `.alchemy/state/` holds what Alchemy knows about the project and the deployment, credentials included, as plain text. Git ignores it.
 - The packages `alchemy` and `@alchemy.run/convex` come from URLs of a draft pull request. pnpm needs `blockExoticSubdeps: false` for them. The file `pnpm-workspace.yaml` in the repository root sets it.

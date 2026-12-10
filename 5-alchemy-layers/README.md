@@ -79,7 +79,7 @@ A component is not a whole app. The Convex CLI refuses Node.js code in a compone
 
 ## State of this sample
 
-- **It deploys to the local backend, and all calls of `client.ts` answer.** `messages` and `identity` run in the default runtime of Convex. `digest` runs in Node.js.
+- **It deploys to Convex Cloud, and all calls of `client.ts` answer.** `messages` and `identity` run in the default runtime of Convex. `digest` runs in Node.js.
 - **The schema, the jobs and the auth config are data.** Alchemy reads them in the deploy process. It writes the three modules from them. No file of the app is bundled for them.
 - **Each module of functions gets only the code of its own file.**
 - **The cron job runs.** Convex runs `tick` at deploy, then each minute. It adds a message to the channel `cron`.
@@ -91,19 +91,15 @@ A component is not a whole app. The Convex CLI refuses Node.js code in a compone
 
 ## Run it
 
-The backend serves HTTP actions on its site port, 3211. The file in the repository root opens only port 3210. So start the backend with the extra file of this sample. Run this in the repository root:
-
-```sh
-pnpm install
-COMPOSE_FILE=docker-compose.yml:5-alchemy-layers/docker-compose.http.yml pnpm backend:up
-```
-
-Then run these in this folder:
+Run `pnpm install` in the repository root. Set `CONVEX_ACCESS_TOKEN` to an access token of your Convex team. Then run these in this folder:
 
 ```sh
 pnpm run deploy
 pnpm call
+pnpm run destroy
 ```
+
+The stack creates a Convex project of its own and a preview deployment in it, and returns the URL of the deployment. `pnpm call` reads this URL from the Alchemy state. It calls the HTTP routes on the `.convex.site` URL of the same deployment. `pnpm run destroy` deletes the project with its data.
 
 ## Files
 
@@ -111,7 +107,6 @@ pnpm call
 5-alchemy-layers/
   package.json              you write this
   tsconfig.json             you write this
-  docker-compose.http.yml   you write this: opens the site port of the local backend
   alchemy.run.ts            you write this: the stack, with `schema`, `crons`, `http`, `auth`, `components` and `modules`
   keys.ts                   you write this: the key pair of the sample, and a signer of tokens
   client.ts                 you write this

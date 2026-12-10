@@ -5,8 +5,11 @@ The Confect app of samples 1 and 2, with one cron job and one HTTP route more, d
 ## The stack
 
 ```ts
+const project = yield* Convex.Project("Project").pipe(RemovalPolicy.destroy());
+const deployment = yield* Convex.Deployment("Deployment", { project, type: "preview" });
+
 yield* Convex.Functions("Functions", {
-  backend: { url, adminKey, dataRevision },
+  deployment,
   schema: Confect.schema(schema),
   modules: {
     messages: MessagesModule,
@@ -64,17 +67,16 @@ In the repository root:
 
 ```sh
 pnpm install
-COMPOSE_FILE=docker-compose.yml:6-confect-modules/docker-compose.http.yml pnpm backend:up
 ```
 
-The second file opens the port 3211, where the backend serves HTTP actions.
-
-In this folder:
+Set `CONVEX_ACCESS_TOKEN` to an access token of your Convex team. In this folder:
 
 ```sh
 pnpm run deploy
 pnpm call
 ```
+
+`pnpm call` reads the URL of the deployment from the Alchemy state. It calls the HTTP route on the `.convex.site` URL of the same deployment.
 
 Output of `pnpm call`:
 
@@ -87,6 +89,12 @@ GET /channels/general/messages -> 200 [ 'hello' ]
 ```
 
 The first three lines are the results of samples 1 and 2. A second `pnpm run deploy` ends with `Plan: no changes`.
+
+To delete the project with its data:
+
+```sh
+pnpm run destroy
+```
 
 ## Files
 
@@ -123,5 +131,5 @@ No file is generated.
 ## Limits
 
 - Nothing checks the types at deploy. Run `pnpm typecheck`.
-- `.alchemy/state/` holds the admin key as plain text.
+- `.alchemy/state/` holds what Alchemy knows about the project and the deployment, credentials included, as plain text. Git ignores it.
 - The Alchemy code is a draft pull request. `package.json` installs the preview packages of [Alchemy pull request 4289](https://github.com/alchemy-run/alchemy/pull/4289), commit `d0bdb46`, which sits on top of pull requests 4284 and 4244. The URLs can stop working when the pull request changes or closes.

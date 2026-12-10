@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "alchemy deploy --stage dev --env-file ../.env.local --yes",
-    "destroy": "alchemy destroy --stage dev --env-file ../.env.local --yes",
-    "call": "tsx --env-file=../.env.local client.ts",
+    "deploy": "alchemy deploy --stage ${STAGE:-dev} --yes",
+    "destroy": "alchemy destroy --stage ${STAGE:-dev} --yes",
+    "call": "tsx client.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

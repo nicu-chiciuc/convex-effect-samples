@@ -60,8 +60,23 @@ In the repository root:
 
 ```sh
 pnpm install
-pnpm backend:up
 ```
+
+The sample deploys to a Convex project of yours, as any Convex app. The Convex CLI reads `CONVEX_DEPLOY_KEY` from `../.env.local`, the file `.env.local` in the repository root. `client.ts` reads `CONVEX_URL` from the same file. Git ignores it. Make a project in the Convex dashboard, make a deploy key for its production deployment, and write both lines:
+
+```
+CONVEX_DEPLOY_KEY=<deploy key>
+CONVEX_URL=https://<deployment>.convex.cloud
+```
+
+CI writes this file with `scripts/convex-project.ts`. You can run it too, in the repository root, with `CONVEX_ACCESS_TOKEN` set:
+
+```sh
+node scripts/convex-project.ts create <project name> <state file>
+node scripts/convex-project.ts delete <state file>
+```
+
+`create` makes a project and a deploy key, and writes `.env.local`. `delete` deletes the project with its data.
 
 In this folder:
 
@@ -69,14 +84,11 @@ In this folder:
 pnpm run deploy
 ```
 
-This runs `confect codegen && convex deploy --env-file ../.env.local`. Output of the test run:
+This runs `confect codegen && convex deploy --env-file ../.env.local`. Output on a new deployment:
 
 ```
 ⭘ Performing initial sync…
 ✔︎ Generated files are up-to-date
-▌ Deploying code to deployment:
-▌ └─ http://127.0.0.1:3210
-- Deploying to http://127.0.0.1:3210...
 
 ✔ No indexes are deleted by this push
 Verifying that the push isn’t creating large indexes...
@@ -88,8 +100,9 @@ Schema validation complete.
 Finalizing push...
 ✔ Added table indexes:
   [+] messages.by_channel   channel, _creationTime
-✔ Deployed Convex functions to http://127.0.0.1:3210
 ```
+
+The output also names the URL of the deployment.
 
 ```sh
 pnpm call
@@ -110,5 +123,5 @@ Two commands, one after the other:
 
 ## Limits
 
-- The Convex CLI reads the address and the admin key from `../.env.local`. Run `pnpm backend:up` in the repository root first.
+- The Convex CLI reads the deploy key from `../.env.local`. Write this file first. See "Run".
 - Confect 11.1.0 needs Node.js 24 or later and `effect` 4.2.

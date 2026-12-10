@@ -27,7 +27,7 @@ const expected: Record<string, ReadonlyArray<RegExp>> = {
     /^messages:add, 6 times in one channel -> \[\s*(?:'stored',\s*){5}'RateLimited: retry after \d+ s'\s*\]/m,
     /^messages:list of that channel -> 5 messages$/m,
     cron,
-    /^POST \/channels\/web\/messages -> 200 /m,
+    /^POST \/channels\/web\/messages -> 201 /m,
     /^GET \/channels\/web\/messages -> 200 \[ 'hello over http' \]$/m,
     /^identity:whoami without a token -> null$/m,
     /^identity:whoami with a token -> .*user-1/m,

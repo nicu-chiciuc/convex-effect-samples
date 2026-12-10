@@ -15,15 +15,16 @@ This repository holds one small Convex app six times. Each copy uses Effect. Eac
 
 ## Proof that they deploy
 
-The workflow `.github/workflows/samples.yml` runs on each push, each pull request and once a week. For samples 1, 2, 3, 5 and 6, each on a fresh self-hosted backend in Docker, it:
+The workflow `.github/workflows/samples.yml` runs on each push to `main`, each pull request and once a week. For samples 1, 2, 3, 5 and 6, each in a new Convex project on Convex Cloud, it:
 
 1. checks the types,
-2. runs `pnpm run deploy`,
+2. runs `pnpm run deploy`. The Alchemy samples create the project in their stack. For sample 1, `scripts/convex-project.ts` creates it before the deploy,
 3. calls the deployed functions and checks each answer (`scripts/check-call.ts`),
-4. deploys again and checks that Alchemy plans no changes,
-5. checks that the deploy left the committed generated files as they are.
+4. deploys again and checks that Alchemy plans no changes (not sample 1),
+5. checks that the deploy left the committed generated files as they are,
+6. deletes the project.
 
-It needs no account, no token and no secret. The weekly run shows when a preview package of a pull request stops working.
+The token is the repository secret `CONVEX_ACCESS_TOKEN`, an access token of a Convex team for tests. A pull request from a fork gets no secret, so the workflow does not run for it. The weekly run shows when a preview package of a pull request stops working.
 
 ## The app
 
@@ -37,35 +38,35 @@ It needs no account, no token and no secret. The weekly run shows when a preview
 
 - Node.js 24 or later
 - pnpm 11
-- Docker with Docker Compose
+- A Convex account
 
-You need no Convex account, no login and no token. The backend is a self-hosted Convex backend in Docker on your machine.
+The Alchemy samples (2, 3, 5 and 6) create a Convex project of their own. They need an access token of your Convex team in the variable `CONVEX_ACCESS_TOKEN`, or a login in an Alchemy profile. You make a team access token in the team settings of the Convex dashboard.
 
-## Run samples 1, 2 and 3
+## Run a sample
+
+In the repository root:
 
 ```sh
 pnpm install
-pnpm backend:up
 ```
 
-`pnpm backend:up` starts the backend at `http://127.0.0.1:3210`. It asks the container for an admin key and writes the file `.env.local`. Git ignores this file. The script does not print the key.
-
-`.env.local` holds three variables:
-
-- `CONVEX_SELF_HOSTED_URL`: the address of the backend.
-- `CONVEX_SELF_HOSTED_ADMIN_KEY`: the admin key.
-- `BACKEND_DATA_REVISION`: the id of the container. The Alchemy stacks read it.
-
-Then, in the folder of a sample:
+Set `CONVEX_ACCESS_TOKEN` in your shell. Then, in the folder of sample 2, 3, 5 or 6:
 
 ```sh
 pnpm run deploy
 pnpm call
+pnpm run destroy
 ```
 
 Use `pnpm run deploy`. The short form `pnpm deploy` is another pnpm command.
 
-Expected output of `pnpm call` on an empty backend:
+`pnpm run deploy` runs `alchemy deploy --stage ${STAGE:-dev} --yes`. The stack creates a Convex project and a preview deployment in it, then pushes the functions to the deployment. It returns the URL of the deployment. `pnpm call` reads this URL from the Alchemy state in `.alchemy/` and needs no env file. Set `CONVEX_URL` to call another deployment. `pnpm run destroy` deletes the project with its data.
+
+Each sample and each stage has its own project, so the samples do not replace each other's functions.
+
+Sample 1 has no Alchemy stack. It deploys with the Convex CLI, as any Convex app. Its README says how to run it.
+
+Expected output of `pnpm call` on a new deployment:
 
 ```
 messages:add -> j578xq28wqebrz8qm4xeg498kx8ksjm8
@@ -75,19 +76,11 @@ digest:sha256 -> 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b982
 
 The id changes on each run.
 
-To stop the backend and delete its data:
-
-```sh
-pnpm backend:down
-```
-
-All samples use the same backend and the same function names. A deploy of one sample replaces the functions of the sample before it. The data stays. Run `pnpm backend:down` and `pnpm backend:up` between two samples to start with an empty backend.
-
 Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 exists. Its README says what it needs.
 
-Sample 5 installs the preview packages of Alchemy pull request 4284. Its HTTP routes need one more port; its README says how to start the backend.
+Sample 5 installs the preview packages of Alchemy pull request 4284. `client.ts` calls its HTTP routes on the `.convex.site` URL of the deployment.
 
-Sample 6 installs the preview packages of Alchemy pull request 4289. It needs one more port too. It runs no codegen: three short files that you write take the place of `confect/_generated/`.
+Sample 6 installs the preview packages of Alchemy pull request 4289. It runs no codegen: three short files that you write take the place of `confect/_generated/`.
 
 Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
 
@@ -112,7 +105,7 @@ The rows about bindings come from the source and the test fixtures of the two pu
 
 ### Typed references in sample 3
 
-The typed callers of `@alchemy.run/convex` are the bindings `Convex.RunQuery`, `Convex.RunMutation` and `Convex.RunAction`. They take a `Convex.Deployment` resource and run in a host that Alchemy deploys, for example a Cloudflare Worker. A self-hosted backend has no `Convex.Deployment` resource, and a plain script is not such a host. So `3-alchemy/client.ts` uses `ConvexHttpClient` of the `convex` package. It makes each function reference from a declaration (`makeFunctionReference(AddMessage.path)` with the argument type of `AddMessage.args`) and decodes each result with the `returns` schema of the declaration. It does not need `anyApi`.
+The typed callers of `@alchemy.run/convex` are the bindings `Convex.RunQuery`, `Convex.RunMutation` and `Convex.RunAction`. They take a `Convex.Deployment` resource and run in a host that Alchemy deploys, for example a Cloudflare Worker. The stack of sample 3 has a `Convex.Deployment`, but a plain script is not such a host. So `3-alchemy/client.ts` uses `ConvexHttpClient` of the `convex` package. It makes each function reference from a declaration (`makeFunctionReference(AddMessage.path)` with the argument type of `AddMessage.args`) and decodes each result with the `returns` schema of the declaration. It does not need `anyApi`.
 
 ## What does not work, and what to know
 
@@ -120,14 +113,13 @@ The typed callers of `@alchemy.run/convex` are the bindings `Convex.RunQuery`, `
 - **Sample 2 needs `confect codegen` before each deploy.** `alchemy deploy` of pull request 4244 does not start it. When `confect/_generated/` is missing, the deploy stops with `GeneratedCodeMissing`. The error text says to run `convex codegen`. For a Confect app the right command is `confect codegen`.
 - **Sample 2 has no `convex/_generated/` folder and does not need one.** The files that `confect codegen` writes do not import it.
 - **Samples 2 and 3 do not check types at deploy.** Run `pnpm typecheck`.
-- **Alchemy keeps the admin key in its local state as plain text.** The state is in `.alchemy/` in the folder of the sample. Git ignores it.
-- **A new backend needs a new push.** `Convex.Functions` pushes only when a file, a variable or the target changes. After `pnpm backend:down` the backend is empty, but the local state still says that the functions are there. The stacks pass `BACKEND_DATA_REVISION` (the id of the container) as `backend.dataRevision`, so the push runs again for a new container.
+- **Alchemy keeps what it knows about the project and the deployment in its local state, credentials included, as plain text.** The state is in `.alchemy/` in the folder of the sample. Git ignores it.
 - **The samples use preview packages of a draft pull request.** The URLs in `package.json` name commit `7479914`. They can stop working when the pull request changes or merges.
 - **The Alchemy CLI sends usage telemetry and creates the folder `~/.alchemy`.** Set `DO_NOT_TRACK=1` to turn the telemetry off.
 
 ## State of Alchemy
 
-Each `alchemy.run.ts` names `Alchemy.localState()`. The state of a stack is then a set of files in `.alchemy/state/` next to the stack file. No sample uses a remote state store, and no sample needs an Alchemy profile or a cloud credential.
+Each `alchemy.run.ts` names `Alchemy.localState()`. The state of a stack is then a set of files in `.alchemy/state/` next to the stack file. No sample uses a remote state store. The only credential is the Convex token in `CONVEX_ACCESS_TOKEN`, or an Alchemy profile.
 
 ## Versions of the test run
 
@@ -140,11 +132,9 @@ Each `alchemy.run.ts` names `Alchemy.localState()`. The state of a stack is then
 | `@confect/core`, `@confect/server`, `@confect/cli`, `@confect/js` | 11.1.0 |
 | `alchemy`, `@alchemy.run/convex` | preview packages of pull request 4244, commit `7479914` |
 | Alchemy pull request 4224 | commit `6015da9` |
-| Convex backend image | `ghcr.io/convex/convex-backend`, digest in `docker-compose.yml` |
 
 ## Links
 
 - Confect: https://confect.dev
 - Alchemy pull request 4244: https://github.com/alchemy-run/alchemy/pull/4244
 - Alchemy pull request 4224: https://github.com/alchemy-run/alchemy/pull/4224
-- Self-hosted Convex: https://docs.convex.dev/self-hosting

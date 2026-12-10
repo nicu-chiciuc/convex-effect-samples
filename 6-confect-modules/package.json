@@ -17,7 +17,9 @@
     "effect": "~4.2.0"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/pr:4289:d0bdb46",
     "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4289:d0bdb46",
+    "@samebase/alchemy-kit": "0.15.0",
     "@types/node": "^24.0.0",
     "alchemy": "https://pkg.alchemy.run/alchemy/pr:4289:d0bdb46",
     "tsx": "^4.23.0",

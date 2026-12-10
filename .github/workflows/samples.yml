@@ -33,6 +33,9 @@ jobs:
           - 6-confect-modules
     env:
       CONVEX_ACCESS_TOKEN: ${{ secrets.CONVEX_ACCESS_TOKEN }}
+      # Sample 6 keeps its state in a Cloudflare store.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       DO_NOT_TRACK: "1"
       # One project for each run, so two runs never share one.
       STAGE: ci-${{ github.run_id }}-${{ github.run_attempt }}
@@ -56,9 +59,14 @@ jobs:
         if: matrix.sample == '1-confect'
         run: node scripts/convex-project.ts create "convex-effect-samples-$STAGE" "$RUNNER_TEMP/project.json"
 
+      # The stack's output `url` names the deployment. Sample 6 keeps its state in a store, not
+      # in a local file, so the call reads the URL from here.
       - name: Deploy
         working-directory: ${{ matrix.sample }}
-        run: pnpm run deploy
+        run: |
+          pnpm run deploy | tee "$RUNNER_TEMP/deploy.log"
+          url=$(grep -oE "https://[a-z0-9-]+\.convex\.cloud" "$RUNNER_TEMP/deploy.log" | tail -1)
+          if [ -n "$url" ]; then echo "CONVEX_URL=$url" >> "$GITHUB_ENV"; fi
 
       - name: Call the functions and check the answers
         run: node scripts/check-call.ts "${{ matrix.sample }}"

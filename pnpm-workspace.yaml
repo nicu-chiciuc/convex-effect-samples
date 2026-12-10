@@ -10,3 +10,5 @@ blockExoticSubdeps: false
 
 allowBuilds:
   esbuild: true
+  # The binary of the local Workers runtime. No sample runs a Worker.
+  workerd: false

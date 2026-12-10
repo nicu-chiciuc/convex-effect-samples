@@ -1,5 +1,11 @@
+// Deployed by .github/workflows/sample-6.yml: the stage `prod` on each push to main, and a stage
+// `pr-<number>` for each pull request. State is in the store `convex-effect-samples-state` of a
+// Cloudflare account. A run needs CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and
+// CONVEX_ACCESS_TOKEN.
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Convex from "@alchemy.run/convex";
 import * as Confect from "@alchemy.run/convex/Confect";
+import { withRunRecord } from "@samebase/alchemy-kit/run-record";
 import * as Alchemy from "alchemy";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
@@ -10,11 +16,10 @@ import { MessagesModule } from "./confect/messages.impl";
 import { schema } from "./confect/server";
 
 export default Alchemy.Stack(
-  "ConfectModulesSample",
+  "nicu-chiciuc/convex-effect-samples/6-confect-modules",
   {
     providers: Convex.providers(),
-    // State is a set of local files in ./.alchemy. Keep it local for this sample.
-    state: Alchemy.localState(),
+    state: withRunRecord(Cloudflare.state({ workerName: "convex-effect-samples-state" })),
   },
   Effect.gen(function* () {
     // A Convex project of its own. `alchemy destroy` deletes it with its data.

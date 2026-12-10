@@ -1,6 +1,6 @@
-# Sample 7: Confect with no codegen (experiment)
+# Sample 6: Confect with no codegen (experiment)
 
-The Confect app of sample 6, deployed with no `confect codegen`, no `confect/_generated/` folder and no `convex/` folder. Specs, implementation Layers, tables and the client's `refs` stay Confect's. Each group gets one class, the same way as the module classes of sample 5. Alchemy writes each Convex module in memory at deploy.
+The Confect app of samples 1 and 2, with one cron job and one HTTP route more, deployed with no `confect codegen`, no `confect/_generated/` folder and no `convex/` folder. Specs, implementation Layers, tables and the client's `refs` stay Confect's. Each group gets one class, the same way as the module classes of sample 5. Alchemy writes each Convex module in memory at deploy.
 
 ## The stack
 
@@ -52,7 +52,7 @@ Three short files that you write:
 | `confect/server.ts` | the `DatabaseSchema`, and `FunctionImpl`, `GroupImpl` and the services typed by it | `_generated/schema.ts`, `_generated/server.ts`, `_generated/services.ts` |
 | `confect/refs.ts` | the spec of the app, and `refs` | `_generated/spec.ts`, `_generated/refs.ts` |
 
-`model.ts` and `refs.ts` hold nothing from `@confect/server`, so a client can import them. `client.ts` uses `refs` with `HttpClient` of `@confect/js`, as in samples 1, 2 and 6.
+`model.ts` and `refs.ts` hold nothing from `@confect/server`, so a client can import them. `client.ts` uses `refs` with `HttpClient` of `@confect/js`, as in samples 1 and 2.
 
 `server.ts` holds only the services that this app uses. The other services of Confect follow the same pattern.
 
@@ -64,7 +64,7 @@ In the repository root:
 
 ```sh
 pnpm install
-COMPOSE_FILE=docker-compose.yml:7-confect-modules/docker-compose.http.yml pnpm backend:up
+COMPOSE_FILE=docker-compose.yml:6-confect-modules/docker-compose.http.yml pnpm backend:up
 ```
 
 The second file opens the port 3211, where the backend serves HTTP actions.
@@ -86,26 +86,26 @@ cron job tick -> 1 messages in the channel cron
 GET /channels/general/messages -> 200 [ 'hello' ]
 ```
 
-The same results as samples 1, 2 and 6. A second `pnpm run deploy` ends with `Plan: no changes`.
+The first three lines are the results of samples 1 and 2. A second `pnpm run deploy` ends with `Plan: no changes`.
 
 ## Files
 
 ```
-7-confect-modules/
+6-confect-modules/
   package.json                  you write this
   tsconfig.json                 you write this
   alchemy.run.ts                you write this: the stack
   client.ts                     you write this
   confect/
-    tables/messages.ts          you write this, as in sample 6
+    tables/messages.ts          you write this, as in samples 1 and 2
     model.ts                    you write this: named tables and `Id`
     server.ts                   you write this: the schema, the builders, the services
     refs.ts                     you write this: the spec of the app and `refs`
-    messages.spec.ts            you write this, as in sample 6
+    messages.spec.ts            you write this, as in samples 1 and 2, with imports from `model.ts`
     messages.impl.ts            you write this: the Layer and `MessagesModule`
-    digest.spec.ts              you write this, as in sample 6
+    digest.spec.ts              you write this, as in samples 1 and 2
     digest.impl.ts              you write this: the Layer and `DigestModule`
-    crons.ts                    you write this, as in sample 6
+    crons.ts                    you write this: the jobs of Confect
     http.ts                     you write this: the router and `Http`
   .alchemy/                     written by `alchemy deploy`. Not in git
 ```

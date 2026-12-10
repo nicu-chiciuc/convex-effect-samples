@@ -3,14 +3,10 @@ packages:
   - 2-confect-alchemy
   - 3-alchemy
   - 5-alchemy-layers
-  - 6-confect-props
-  - 7-confect-modules
+  - 6-confect-modules
 
 # The Alchemy preview packages depend on other preview packages by URL.
 blockExoticSubdeps: false
 
 allowBuilds:
   esbuild: true
-
-patchedDependencies:
-  '@confect/cli@11.1.0': patches/@confect__cli@11.1.0.patch

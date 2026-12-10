@@ -11,7 +11,7 @@ const siteUrl = process.env.CONVEX_SELF_HOSTED_SITE_URL ?? "http://127.0.0.1:321
 
 const channel = "general";
 
-// The same calls as in sample 6.
+// The calls of samples 1 and 2, then the cron job and the HTTP route.
 const program = Effect.gen(function* () {
   const client = yield* HttpClient.HttpClient;
 

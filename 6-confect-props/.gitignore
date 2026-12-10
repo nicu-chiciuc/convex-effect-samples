@@ -1,6 +1,0 @@
-.env*
-.alchemy/
-node_modules
-# `confect codegen` needs this folder and writes into it. Nothing reads it:
-# the script `codegen` removes it.
-/convex/

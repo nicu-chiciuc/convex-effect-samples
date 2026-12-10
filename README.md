@@ -80,7 +80,7 @@ Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 ex
 
 Sample 5 installs the preview packages of Alchemy pull request 4284. `client.ts` calls its HTTP routes on the `.convex.site` URL of the deployment.
 
-Sample 6 installs the preview packages of Alchemy pull request 4289. It runs no codegen: three short files that you write take the place of `confect/_generated/`.
+Sample 6 installs the preview packages of Alchemy pull request 4289. It runs no codegen: three short files that you write take the place of `confect/_generated/`. It also stays deployed, at https://adamant-caribou-409.convex.cloud, with its state in a Cloudflare state store. Its README says how.
 
 Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
 

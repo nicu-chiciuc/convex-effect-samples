@@ -61,7 +61,26 @@ Three short files that you write:
 
 A new table is one line in `model.ts` and one in `server.ts`. A new group is one line in `refs.ts`, one class, and one key in `modules`. With codegen, a new file is enough.
 
-## Run
+## Live
+
+This sample stays deployed. Its stage `prod` runs on Convex Cloud:
+
+- Deployment: https://adamant-caribou-409.convex.cloud
+- HTTP route: https://adamant-caribou-409.convex.site/channels/general/messages
+
+The workflow `.github/workflows/sample-6.yml` deploys it with the shared deploy workflow of Samebase. A push to `main` deploys `prod`. A pull request that changes the sample deploys the stage `pr-<number>`, and closing the pull request destroys that stage.
+
+The Alchemy state is in a Cloudflare state store, the Worker `convex-effect-samples-state`, and not in a local folder. `alchemy.run.ts` names it in `Cloudflare.state(...)`. The project and its deployment are in a Convex team for tests.
+
+To call the live deployment from this folder:
+
+```sh
+CONVEX_URL=https://adamant-caribou-409.convex.cloud pnpm call
+```
+
+Each call adds one more message, so the list and the hash grow after the first call.
+
+## Run your own copy
 
 In the repository root:
 
@@ -69,16 +88,23 @@ In the repository root:
 pnpm install
 ```
 
-Set `CONVEX_ACCESS_TOKEN` to an access token of your Convex team. In this folder:
+A deploy needs three variables:
+
+- `CONVEX_ACCESS_TOKEN`: an access token of your Convex team.
+- `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`: a Cloudflare account for the state store. The first deploy to an account without the store asks to create it.
+
+To keep the state in local files instead, put `Alchemy.localState()` in place of the `state` line of `alchemy.run.ts`.
+
+In this folder:
 
 ```sh
 pnpm run deploy
-pnpm call
+CONVEX_URL=<the url that the deploy prints> pnpm call
 ```
 
-`pnpm call` reads the URL of the deployment from the Alchemy state. It calls the HTTP route on the `.convex.site` URL of the same deployment.
+`pnpm call` calls the HTTP route on the `.convex.site` URL of the same deployment.
 
-Output of `pnpm call`:
+Output of `pnpm call` on a new deployment:
 
 ```
 messages:add -> j57es7yh9dejb4gmk08aww14958krvp6
@@ -115,7 +141,7 @@ pnpm run destroy
     digest.impl.ts              you write this: the Layer and `DigestModule`
     crons.ts                    you write this: the jobs of Confect
     http.ts                     you write this: the router and `Http`
-  .alchemy/                     written by `alchemy deploy`. Not in git
+  .alchemy/                     logs of `alchemy deploy`. Not in git. The state is in the Cloudflare store
 ```
 
 No file is generated.
@@ -131,5 +157,5 @@ No file is generated.
 ## Limits
 
 - Nothing checks the types at deploy. Run `pnpm typecheck`.
-- `.alchemy/state/` holds what Alchemy knows about the project and the deployment, credentials included, as plain text. Git ignores it.
+- The Cloudflare state store holds what Alchemy knows about the project and the deployment, credentials included.
 - The Alchemy code is a draft pull request. `package.json` installs the preview packages of [Alchemy pull request 4289](https://github.com/alchemy-run/alchemy/pull/4289), commit `d0bdb46`, which sits on top of pull requests 4284 and 4244. The URLs can stop working when the pull request changes or closes.

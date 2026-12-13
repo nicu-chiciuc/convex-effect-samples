@@ -5,8 +5,16 @@ The Confect app of samples 1 and 2, with one cron job and one HTTP route more, d
 ## The stack
 
 ```ts
-const project = yield* Convex.Project("Project").pipe(RemovalPolicy.destroy());
-const deployment = yield* Convex.Deployment("Deployment", { project, type: "preview" });
+const production = (yield* Alchemy.Stage) === "prod";
+const project = yield* Convex.Project("Project").pipe(
+  production ? RemovalPolicy.protect() : RemovalPolicy.destroy(),
+);
+const deployment = yield* Convex.Deployment("Deployment", {
+  project,
+  ...(production
+    ? { type: "prod", reference: "prod/sample-6", isDefault: true, deletionProtection: true }
+    : { type: "preview" }),
+});
 
 yield* Convex.Functions("Functions", {
   deployment,
@@ -63,7 +71,7 @@ A new table is one line in `model.ts` and one in `server.ts`. A new group is one
 
 ## Live
 
-This sample stays deployed. Its stage `prod` runs on Convex Cloud:
+The `prod` stage uses a protected Convex production deployment with no expiration. Local, CI and pull request stages use separate preview deployments.
 
 - Deployment: https://adamant-caribou-409.convex.cloud
 - HTTP route: https://adamant-caribou-409.convex.site/channels/general/messages
@@ -116,7 +124,7 @@ GET /channels/general/messages -> 200 [ 'hello' ]
 
 The first three lines are the results of samples 1 and 2. A second `pnpm run deploy` ends with `Plan: no changes`.
 
-To delete the project with its data:
+To delete your local stage’s project and its data, run the following command. The production project is protected.
 
 ```sh
 pnpm run destroy

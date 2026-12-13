@@ -22,9 +22,16 @@ export default Alchemy.Stack(
     state: withRunRecord(Cloudflare.state({ workerName: "convex-effect-samples-state" })),
   },
   Effect.gen(function* () {
-    // A Convex project of its own. `alchemy destroy` deletes it with its data.
-    const project = yield* Convex.Project("Project").pipe(RemovalPolicy.destroy());
-    const deployment = yield* Convex.Deployment("Deployment", { project, type: "preview" });
+    const production = (yield* Alchemy.Stage) === "prod";
+    const project = yield* Convex.Project("Project").pipe(
+      production ? RemovalPolicy.protect() : RemovalPolicy.destroy(),
+    );
+    const deployment = yield* Convex.Deployment("Deployment", {
+      project,
+      ...(production
+        ? { type: "prod", reference: "prod/sample-6", isDefault: true, deletionProtection: true }
+        : { type: "preview" }),
+    });
 
     yield* Convex.Functions("Functions", {
       deployment,

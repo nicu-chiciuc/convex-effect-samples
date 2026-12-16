@@ -1,20 +1,20 @@
-# Sample 4: the way of Alchemy pull request 4224
+# Sample 4 · Historical Confect integration
 
-Alchemy pull request 4224 removes the declarations of sample 3. The functions are written with Confect, as in samples 1 and 2. `Convex.Functions` starts `confect codegen` itself, and then starts `convex deploy`.
+This records [Alchemy PR #4224](https://github.com/alchemy-run/alchemy/pull/4224) at `6015da9`. In that checkout, `Convex.Functions` ran `confect codegen` and then `convex deploy`. For the current comparison, see [sample 2](../2-confect-alchemy).
 
 ## State of this sample
 
-- **You cannot install this folder from a package.** Pull request 4224 is a draft. All its checks fail and it has no preview packages. `package.json` here names `workspace:*` and `catalog:`, which work only inside a checkout of the Alchemy repository.
+- **You cannot install this folder from a package.** At the recorded commit the checks failed and there were no preview packages. `package.json` here names `workspace:*` and `catalog:`, which work only inside a checkout of the Alchemy repository.
 - **This folder is not a part of the pnpm workspace of this repository.** `pnpm install` in the repository root skips it.
 - **It ran once from a checkout of the pull request**, commit `6015da9`, with one repair of the checkout. The steps and the output are below.
-- **The pull request does not install as it is.** Its `package.json` files name four files in `vendor/confect/*.tgz`. The files are not in the commit, because the `.gitignore` of the Alchemy repository ignores `*.tgz`. `pnpm install --frozen-lockfile` stops with:
+- **The recorded commit did not install as checked out.** Its `package.json` files name four files in `vendor/confect/*.tgz`. The files are not in the commit, because the `.gitignore` of the Alchemy repository ignores `*.tgz`. `pnpm install --frozen-lockfile` stops with:
 
   ```
   Error: ERR_PNPM_TARBALL_READ_LOCAL_TARBALL
   Failed to read local tarball <path to the alchemy checkout>/vendor/confect/confect-js-11.0.0.tgz: No such file or directory (os error 2)
   ```
 
-  The checks of the pull request fail with the same error. The repair: put the Confect 11.1.0 packages from npm at these paths.
+  The checks failed with the same error. The repair: put the Confect 11.1.0 packages from npm at these paths.
 
 ## Files
 

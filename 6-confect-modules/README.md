@@ -1,6 +1,6 @@
 # Sample 6: Confect with no codegen (experiment)
 
-The Confect app of samples 1 and 2, with one cron job and one HTTP route more, deployed with no `confect codegen`, no `confect/_generated/` folder and no `convex/` folder. Specs, implementation Layers, tables and the client's `refs` stay Confect's. Each group gets one class, the same way as the module classes of sample 5. Alchemy writes each Convex module in memory at deploy.
+This experiment uses [#4289](https://github.com/alchemy-run/alchemy/pull/4289) to deploy the Confect app from [sample 2](../2-confect-alchemy) without codegen. It adds a cron job and a [live HTTP route](https://adamant-caribou-409.convex.site/channels/general/messages). Each Confect group has a module class. [Sample 5](../5-alchemy-layers) uses the separate #4244 API and lists individual functions.
 
 ## The stack
 
@@ -47,7 +47,7 @@ export class MessagesModule extends Confect.Module<MessagesModule>()(
 ) {}
 ```
 
-The class reads the names, the kinds and the runtime of the functions from the spec. `digest.spec.ts` uses `GroupSpec.makeNode()`, so `DigestModule` runs in Node.js. The key in `modules` is the name of the Convex module, as in sample 5.
+The class reads the names, the kinds and the runtime of the functions from the spec. `digest.spec.ts` uses `GroupSpec.makeNode()`, so `DigestModule` runs in Node.js. The key in `modules` is the name of the Convex module.
 
 When Convex loads the module, the class builds the functions of the group from the Layer. It calls the same functions of `@confect/server` as the file that `confect codegen` writes.
 

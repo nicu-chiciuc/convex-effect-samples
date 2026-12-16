@@ -1,12 +1,12 @@
 {
   "compilerOptions": {
     "strict": true,
+    "exactOptionalPropertyTypes": true,
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
-    "lib": ["ESNext", "DOM"],
-    "jsx": "react-jsx",
+    "lib": ["ESNext"],
     "types": ["node"],
     "skipLibCheck": true,
     "noEmit": true

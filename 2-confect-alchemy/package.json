@@ -14,14 +14,14 @@
     "@confect/js": "11.1.0",
     "@confect/server": "11.1.0",
     "@effect/platform-node": "~4.2.0",
-    "convex": "1.51.1",
+    "convex": "1.51.2",
     "effect": "~4.2.0"
   },
   "devDependencies": {
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:7479914",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:b7311a9",
     "@confect/cli": "11.1.0",
     "@types/node": "^24.0.0",
-    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:7479914",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:b7311a9",
     "tsx": "^4.23.0",
     "typescript": "^5.9.0"
   }

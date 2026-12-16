@@ -5,7 +5,7 @@ import * as Layer from "effect/Layer";
 import { Sha256 } from "./digest.ts";
 import { ListMessages } from "./messages.ts";
 
-export const DigestLive = Layer.succeed(
+const DigestLive = Layer.succeed(
   Sha256,
   Effect.fn(function* ({ channel }) {
     const messages = yield* Convex.run(ListMessages, { channel });
@@ -14,8 +14,7 @@ export const DigestLive = Layer.succeed(
   }),
 );
 
-// A file of functions that runs in the Node.js runtime of Convex.
-export class DigestModule extends Convex.Module<DigestModule>()(
-  { main: import.meta.url, functions: [Sha256], runtime: "node" },
-  DigestLive,
-) {}
+export const sha256 = Convex.serve(Sha256, DigestLive, {
+  main: import.meta.url,
+  runtime: "node",
+});

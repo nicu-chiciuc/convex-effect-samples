@@ -5,18 +5,18 @@
   "scripts": {
     "deploy": "alchemy deploy --stage ${STAGE:-dev} --yes",
     "destroy": "alchemy destroy --stage ${STAGE:-dev} --yes",
-    "call": "node client.ts",
+    "call": "tsx client.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4284:39a08bf",
-    "@convex-dev/rate-limiter": "0.4.3",
-    "convex": "1.51.1",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:b7311a9",
+    "convex": "1.51.2",
     "effect": "~4.2.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4284:39a08bf",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:b7311a9",
+    "tsx": "^4.23.0",
     "typescript": "^5.9.0"
   }
 }

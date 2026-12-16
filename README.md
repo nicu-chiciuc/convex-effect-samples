@@ -1,140 +1,71 @@
-# Convex and Effect: one app, six ways
+# One Convex app, three ways to use Alchemy
 
 [![Samples](https://github.com/nicu-chiciuc/convex-effect-samples/actions/workflows/samples.yml/badge.svg)](https://github.com/nicu-chiciuc/convex-effect-samples/actions/workflows/samples.yml)
 
-This repository holds one small Convex app six times. Each copy uses Effect. Each copy has another way to write the functions or another way to deploy them. The app is the same in all six, so the differences come from the style only.
+Each sample saves a message with `messages:add`, reads the channel with `messages:list` and calls that query from a Node.js action, `digest:sha256`, to hash the message bodies. The app stays small so you can compare how the same functions reach Convex.
 
-| Folder | Functions are written with | Deploy command |
-| --- | --- | --- |
-| [`1-confect`](1-confect) | Confect 11.1.0 | `confect codegen`, then `convex deploy` |
-| [`2-confect-alchemy`](2-confect-alchemy) | Confect 11.1.0 | `confect codegen`, then `alchemy deploy` (Alchemy pull request 4244) |
-| [`3-alchemy`](3-alchemy) | Alchemy declarations and Layers | `alchemy deploy` (Alchemy pull request 4244) |
-| [`4-alchemy-pr-4224`](4-alchemy-pr-4224) | Confect 11.1.0 | `alchemy deploy` (Alchemy pull request 4224) |
-| [`5-alchemy-layers`](5-alchemy-layers) | Alchemy declarations and Layers, grouped by module classes. No `convex/` folder | `alchemy deploy` (Alchemy pull request 4284, a draft on top of 4244) |
-| [`6-confect-modules`](6-confect-modules) | Confect 11.1.0, one module class for each group. No codegen, no `_generated/` folder, no `convex/` folder | `alchemy deploy` (Alchemy pull request 4289, a draft on top of 4284) |
+## Start with the two stacks
 
-## Proof that they deploy
+[Sample 3](3-alchemy/alchemy.run.ts) has a conventional [`convex/` folder](3-alchemy/convex). Alchemy finds the schema and exported functions there.
 
-The workflow `.github/workflows/samples.yml` runs on each push to `main`, each pull request and once a week. For samples 1, 2, 3, 5 and 6, each in a new Convex project on Convex Cloud, it:
-
-1. checks the types,
-2. runs `pnpm run deploy`. The Alchemy samples create the project in their stack. For sample 1, `scripts/convex-project.ts` creates it before the deploy,
-3. calls the deployed functions and checks each answer (`scripts/check-call.ts`),
-4. deploys again and checks that Alchemy plans no changes (not sample 1),
-5. checks that the deploy left the committed generated files as they are,
-6. deletes the project.
-
-The token is the repository secret `CONVEX_ACCESS_TOKEN`, an access token of a Convex team for tests. A pull request from a fork gets no secret, so the workflow does not run for it. The weekly run shows when a preview package of a pull request stops working.
-
-## The app
-
-- Table `messages` with the fields `channel` and `body`, and the index `by_channel`.
-- Mutation `messages:add({ channel, body })`. It returns the id of the new document.
-- Query `messages:list({ channel })`. It returns the messages of the channel.
-- Action `digest:sha256({ channel })`. It calls the query and returns the SHA-256 hash of the message bodies. It imports `node:crypto`, so it must run in the Node.js runtime of Convex.
-- Script `client.ts`. It adds one message, lists the channel and calls the action.
-
-## Requirements
-
-- Node.js 24 or later
-- pnpm 11
-- A Convex account
-
-The Alchemy samples (2, 3, 5 and 6) create a Convex project of their own. They need an access token of your Convex team in the variable `CONVEX_ACCESS_TOKEN`, or a login in an Alchemy profile. You make a team access token in the team settings of the Convex dashboard.
-
-## Run a sample
-
-In the repository root:
-
-```sh
-pnpm install
+```ts
+yield* Convex.Functions("Functions", { deployment, rootDir: "." });
 ```
 
-Set `CONVEX_ACCESS_TOKEN` in your shell. Then, in the folder of sample 2, 3, 5 or 6:
+[Sample 5](5-alchemy-layers/alchemy.run.ts) passes the table and functions directly. Alchemy builds the Convex modules in memory.
+
+```ts
+yield* Convex.Functions("Functions", {
+  deployment,
+  schema: [Messages],
+  functions: [add, list, sha256],
+});
+```
+
+Both use the same [declarations](5-alchemy-layers/src/messages.ts), Effect handlers and [client](5-alchemy-layers/client.ts). Compare [where sample 3 exports `add`](3-alchemy/convex/messages.ts) with [where sample 5 exports it](5-alchemy-layers/src/messages.live.ts).
+
+## Try a live app
+
+- [Minute Press](https://hardy-cormorant-436.convex.site/) uses direct declarations like sample 5. Submit a headline and see it in the next minute’s edition. The [stack](https://github.com/nicu-chiciuc/alchemy-convex-example/blob/797ef14c587025f3b6c8c62b38bc4d7aebc698b7/alchemy.run.ts#L36-L43) also includes HTTP routes, a cron job, a local component and an npm component.
+- [Score Four](https://woozy-alpaca-389.convex.site/) uses an existing Convex folder like sample 3. Its [stack](https://github.com/nicu-chiciuc/score-four/blob/0ad9b1851b07f597ee9d351a715c7251fb3b05ff/alchemy.run.ts#L53-L62) adds Convex Hosting for the Vite frontend. This is a temporary [PR preview](https://github.com/nicu-chiciuc/score-four/pull/29).
+
+## Compare the samples
+
+| Sample | Where the functions come from | How they deploy |
+| --- | --- | --- |
+| [1 · Confect baseline](1-confect) | Confect generates `convex/` | Convex CLI |
+| [2 · Confect with Alchemy](2-confect-alchemy) | Same Confect code and generated folder as 1 | Alchemy bundles the folder |
+| [3 · Effect with a folder](3-alchemy) | Handwritten `convex/` exports backed by Effect handlers | Alchemy bundles the folder |
+| [5 · Direct Effect declarations](5-alchemy-layers) | The stack lists the functions and schema | Alchemy builds the modules in memory |
+
+Samples 2, 3 and 5 pin [Alchemy PR #4244](https://github.com/alchemy-run/alchemy/pull/4244) at `b7311a9` and Convex `1.51.2`. Alchemy uses esbuild and sends the code to Convex without running `convex deploy`. Sample 2 still runs `confect codegen` first. These are preview packages and their URLs may expire.
+
+### Separate experiments
+
+- [4 · Confect inside Alchemy](4-alchemy-pr-4224) records an earlier approach from [#4224](https://github.com/alchemy-run/alchemy/pull/4224). It requires a separate Alchemy checkout and is outside this workspace and CI.
+- [6 · Confect without codegen](6-confect-modules) uses experimental module classes from [#4289](https://github.com/alchemy-run/alchemy/pull/4289). It has a cron job and a [live HTTP route](https://adamant-caribou-409.convex.site/channels/general/messages). The [previous sample 5](https://github.com/nicu-chiciuc/convex-effect-samples/tree/37165da5e8b1bd950cdf6e3dc23857280473756e/5-alchemy-layers) used a related module API. Neither module API is part of the #4244 examples above.
+
+## Run sample 2, 3 or 5
+
+Use Node.js 24 and pnpm 11. Set `CONVEX_ACCESS_TOKEN` for a test team that supports preview deployments. Each sample creates its own Convex Cloud project. No Cloudflare account is needed for these three samples.
+
+From the repository root, choose one sample directory.
 
 ```sh
+pnpm install --frozen-lockfile
+cd 5-alchemy-layers
+pnpm typecheck
 pnpm run deploy
 pnpm call
-pnpm run destroy
+pnpm run deploy
 ```
 
-Use `pnpm run deploy`. The short form `pnpm deploy` is another pnpm command.
+Leave `CONVEX_URL` unset so the client writes to the project you just created. On a fresh deployment, expect a document ID, `[ 'hello' ]` and the SHA-256 digest of `hello`. The second deploy should report `Plan: no changes`.
 
-`pnpm run deploy` runs `alchemy deploy --stage ${STAGE:-dev} --yes`. The stack creates a Convex project and a preview deployment in it, then pushes the functions to the deployment. It returns the URL of the deployment. `pnpm call` reads this URL from the Alchemy state in `.alchemy/` and needs no env file. Set `CONVEX_URL` to call another deployment. `pnpm run destroy` deletes the project with its data.
+Keep the local `.alchemy/` state private. When you finish, run `pnpm run destroy` in the same sample directory and stage (default `dev`). **This deletes the sample project and its data.**
 
-Each sample and each stage has its own project, so the samples do not replace each other's functions.
+## What CI checks
 
-Sample 1 has no Alchemy stack. It deploys with the Convex CLI, as any Convex app. Its README says how to run it.
+The [Samples workflow](.github/workflows/samples.yml) runs on pushes to `main`, same-repository pull requests and Mondays. It creates disposable Convex Cloud projects for 1, 2, 3, 5 and 6, [checks the function results](scripts/check-call.ts), verifies unchanged Alchemy redeploys and checks generated files before cleanup.
 
-Expected output of `pnpm call` on a new deployment:
-
-```
-messages:add -> j578xq28wqebrz8qm4xeg498kx8ksjm8
-messages:list -> [ 'hello' ]
-digest:sha256 -> 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
-```
-
-The id changes on each run.
-
-Sample 4 is not a part of the pnpm workspace. No package of pull request 4224 exists. Its README says what it needs.
-
-Sample 5 installs the preview packages of Alchemy pull request 4284. `client.ts` calls its HTTP routes on the `.convex.site` URL of the deployment.
-
-Sample 6 installs the preview packages of Alchemy pull request 4289. It runs no codegen: three short files that you write take the place of `confect/_generated/`. It also stays deployed, at https://adamant-caribou-409.convex.cloud, with its state in a Cloudflare state store. Its README says how.
-
-Sample 5 also has a cron job and two HTTP routes. The comparison below covers samples 1 to 4.
-
-## Comparison
-
-| | 1 Confect + Convex CLI | 2 Confect + Alchemy (4244) | 3 Alchemy declarations (4244) | 4 Confect + Alchemy (4224) |
-| --- | --- | --- | --- | --- |
-| Files you write | 1 table file, 2 `*.spec.ts`, 2 `*.impl.ts` in `confect/` (87 lines) | The same as 1, and `alchemy.run.ts` | 2 declaration files and 2 Layer files in `src/`, 3 files in `convex/` (80 lines), and `alchemy.run.ts` | The same as 2 |
-| Generated files | `confect/_generated/` (13 files) and 3 files in `convex/` (693 lines) by `confect codegen`. `convex/_generated/` (5 files) by `convex deploy` | `confect/_generated/` and 3 files in `convex/` by `confect codegen`. No `convex/_generated/` | None | The same files as 1. `alchemy deploy` starts `confect codegen`. The `convex deploy` child writes `convex/_generated/` |
-| Commands for one deploy | `confect codegen`, `convex deploy` | `confect codegen`, `alchemy deploy` | `alchemy deploy` | `alchemy deploy` |
-| Child processes of the deploy command | The esbuild binary. `tsc`, two times, when `typescript` is installed | The esbuild binary. No `convex` process, no `confect` process | The esbuild binary. No `convex` process | `confect codegen` and `convex deploy`. Each of them starts the esbuild binary |
-| Type check at deploy | Yes, by `convex deploy` | No | No | Yes, by the `convex deploy` child, when `typescript` is installed |
-| Mark for the Node.js runtime | `GroupSpec.makeNode()` and `FunctionSpec.publicNodeAction` in `digest.spec.ts`. Codegen writes `"use node";` into `convex/digest.ts` | The same as 1 | You write `"use node";` at the top of `convex/digest.ts`. The declaration does not name the runtime | The same as 1 |
-| Typed references for a client | Generated `confect/_generated/refs.ts`. `HttpClient` of `@confect/js` takes a ref, encodes the arguments and decodes the result | The same as 1 | The declaration classes. They hold the path and the schemas, and no handler code. The package has no client for a plain script. See below | The same as 1. The pull request also adds the binding `ConfectClient` |
-| Bindings to other resources | None. Confect has no deploy step that creates resources | `Convex.Functions` takes `env` and sets these variables on the backend. Its `functions` prop is made for Alchemy declarations. Pull request 4244 has no runtime part for bindings in Confect code | Pass the Layer as `functions` to `Convex.Functions`. Alchemy builds the Layer at deploy, creates what each binding needs and sets the variables on the deployment | Export a Layer with `ConfectRuntime` from `confect/dependencies.nodeAction.ts`. `Convex.Functions` builds the dependency Layers of the app at deploy, creates what they bind and sets the variables |
-| Variables that the deploy sets | None | None | None | `ALCHEMY_STACK_NAME` and `ALCHEMY_STAGE` |
-| State of the upstream work | Released on npm | Draft pull request. All checks pass. Preview packages exist | The same pull request as 2 | Draft pull request. All checks fail. No preview packages |
-
-How the child processes were measured: each deploy ran with a Node.js preload script that logs every call to `node:child_process`. For samples 2 and 3 the source agrees: the files `Functions.ts`, `internal/push.ts` and `internal/bundle/*` of pull request 4244 start no process. The esbuild binary is started by the esbuild library, which the builder loads from the `convex` package of the app.
-
-The rows about bindings come from the source and the test fixtures of the two pull requests. No sample here binds a resource.
-
-### Typed references in sample 3
-
-The typed callers of `@alchemy.run/convex` are the bindings `Convex.RunQuery`, `Convex.RunMutation` and `Convex.RunAction`. They take a `Convex.Deployment` resource and run in a host that Alchemy deploys, for example a Cloudflare Worker. The stack of sample 3 has a `Convex.Deployment`, but a plain script is not such a host. So `3-alchemy/client.ts` uses `ConvexHttpClient` of the `convex` package. It makes each function reference from a declaration (`makeFunctionReference(AddMessage.path)` with the argument type of `AddMessage.args`) and decodes each result with the `returns` schema of the declaration. It does not need `anyApi`.
-
-## What does not work, and what to know
-
-- **Pull request 4224 does not install as it is.** Its `package.json` files name four files in `vendor/confect/*.tgz`. These files are not in the commit, because the `.gitignore` of the Alchemy repository ignores `*.tgz`. `pnpm install` stops with `ERR_PNPM_TARBALL_READ_LOCAL_TARBALL`. The checks of the pull request fail at the same step. Sample 4 ran after the four Confect 11.1.0 packages from npm were put at these paths.
-- **Sample 2 needs `confect codegen` before each deploy.** `alchemy deploy` of pull request 4244 does not start it. When `confect/_generated/` is missing, the deploy stops with `GeneratedCodeMissing`. The error text says to run `convex codegen`. For a Confect app the right command is `confect codegen`.
-- **Sample 2 has no `convex/_generated/` folder and does not need one.** The files that `confect codegen` writes do not import it.
-- **Samples 2 and 3 do not check types at deploy.** Run `pnpm typecheck`.
-- **Alchemy keeps what it knows about the project and the deployment in its local state, credentials included, as plain text.** The state is in `.alchemy/` in the folder of the sample. Git ignores it.
-- **The samples use preview packages of a draft pull request.** The URLs in `package.json` name commit `7479914`. They can stop working when the pull request changes or merges.
-- **The Alchemy CLI sends usage telemetry and creates the folder `~/.alchemy`.** Set `DO_NOT_TRACK=1` to turn the telemetry off.
-
-## State of Alchemy
-
-Each `alchemy.run.ts` names `Alchemy.localState()`. The state of a stack is then a set of files in `.alchemy/state/` next to the stack file. No sample uses a remote state store. The only credential is the Convex token in `CONVEX_ACCESS_TOKEN`, or an Alchemy profile.
-
-## Versions of the test run
-
-| | Version |
-| --- | --- |
-| Node.js | 24.22.2 |
-| pnpm | 11.20.0 |
-| `effect` | 4.2.1 (samples 1 to 3), 4.2.0 (sample 4, from the Alchemy checkout) |
-| `convex` | 1.51.1 |
-| `@confect/core`, `@confect/server`, `@confect/cli`, `@confect/js` | 11.1.0 |
-| `alchemy`, `@alchemy.run/convex` | preview packages of pull request 4244, commit `7479914` |
-| Alchemy pull request 4224 | commit `6015da9` |
-
-## Links
-
-- Confect: https://confect.dev
-- Alchemy pull request 4244: https://github.com/alchemy-run/alchemy/pull/4244
-- Alchemy pull request 4224: https://github.com/alchemy-run/alchemy/pull/4224
+[Sample 6’s production workflow](.github/workflows/sample-6.yml) keeps a separate, protected deployment online using the Samebase workflow and Cloudflare state.
